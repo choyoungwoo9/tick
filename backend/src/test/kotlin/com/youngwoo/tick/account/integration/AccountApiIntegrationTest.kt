@@ -1,4 +1,4 @@
-package com.youngwoo.tick.account.api
+package com.youngwoo.tick.account.integration
 
 import com.youngwoo.tick.TestDatabaseConfiguration
 import jakarta.persistence.EntityManager
@@ -22,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional
 @ActiveProfiles("test")
 @Import(TestDatabaseConfiguration::class)
 @Transactional
-class AccountApiTest @Autowired constructor(
+class AccountApiIntegrationTest @Autowired constructor(
     private val mockMvc: MockMvc,
     private val entityManager: EntityManager
 ) {
