@@ -1,72 +1,130 @@
 package com.youngwoo.tick.account.application
 
 import com.youngwoo.tick.account.domain.model.Account
+import com.youngwoo.tick.account.domain.model.AccountTransaction
+import com.youngwoo.tick.account.domain.model.TransactionType
 import com.youngwoo.tick.account.domain.repository.AccountRepository
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import java.math.BigInteger
 
 class AccountServiceTest {
     private val accountRepository = mockk<AccountRepository>()
     private val accountService = AccountService(accountRepository)
 
-    private val ownerId = 1L
-    private val accountId = 1L
-    private val savedAccount = Account(ownerId).apply{
-        this.id = accountId
-    }
-
     @Test
-    fun `계좌를 개설할 수 있다`(){
-        every {
-            accountRepository.save(any())
-        } returns savedAccount
+    fun `계좌 개설 시 생성된 ID로 계좌 번호를 발급해 다시 저장한다`() {
+        val ownerId = 1L
+        val accountName = "생활비"
+        val generatedAccountId = 42L
+        val savedStates = mutableListOf<AccountSaveSnapshot>()
 
-        every {
-            accountRepository.findByIdAndOwnerId(any(), any())
-        } returns savedAccount
+        every { accountRepository.save(any()) } answers {
+            val account = firstArg<Account>()
+            savedStates += account.snapshot()
+            if (account.id == 0L) {
+                account.id = generatedAccountId
+            }
+            account
+        }
 
-        val accountId = accountService.openAccount(ownerId).id
-        assertEquals(accountId, 1L)
+        val openedAccount = accountService.openAccount(ownerId, accountName)
 
-        val balance = accountService.getBalance(accountId, ownerId)
-        assertEquals(balance, 0.toBigInteger())
-    }
-
-    @Test
-    fun `계좌에 입출금을 할 수 있다`(){
-        every {
-            accountRepository.findByIdAndOwnerId(accountId, ownerId)
-        } returns savedAccount
-
-        every {
-            accountRepository.save(savedAccount)
-        } returns savedAccount
-
-        accountService.deposit(accountId, ownerId, 1000.toBigInteger())
-        var balance = accountService.getBalance(accountId, ownerId)
-        assertEquals(balance, 1000.toBigInteger())
-
-        accountService.withdraw(accountId, ownerId, 500.toBigInteger())
-        balance = accountService.getBalance(accountId, ownerId)
-        assertEquals(balance, 500.toBigInteger())
-    }
-
-    @Test
-    fun `계좌의 입출금 이력을 조회할 수 있다`(){
-        savedAccount.deposit(1000.toBigInteger())
-        savedAccount.withdraw(500.toBigInteger())
-        val expected = savedAccount.transactions
-
-        every {
-            accountRepository.findByIdAndOwnerId(accountId, ownerId)
-        } returns savedAccount
-
-        val actual = accountService.getTransactions(accountId, ownerId)
         assertEquals(
-            expected.groupingBy{it}.eachCount(),
-            actual.groupingBy{it}.eachCount()
+            listOf(
+                AccountSaveSnapshot(ownerId, accountName, 0L, null),
+                AccountSaveSnapshot(ownerId, accountName, generatedAccountId, "TICK 2000-0042")
+            ),
+            savedStates
         )
+        assertEquals(generatedAccountId, openedAccount.id)
+        assertEquals("TICK 2000-0042", openedAccount.accountNumber)
     }
+
+    @Test
+    fun `입금 후 변경된 계좌를 저장하고 새 입금 거래를 반환한다`() {
+        val accountId = 5L
+        val ownerId = 7L
+        val account = Account(ownerId).apply {
+            id = accountId
+            deposit(500.toBigInteger())
+        }
+        val savedStates = mutableListOf<AccountSaveSnapshotWithTransaction>()
+
+        every { accountRepository.findByIdAndOwnerId(accountId, ownerId) } returns account
+        every { accountRepository.save(any()) } answers {
+            val accountToSave = firstArg<Account>()
+            savedStates += AccountSaveSnapshotWithTransaction(
+                accountToSave.snapshot(),
+                accountToSave.transactions.last()
+            )
+            accountToSave
+        }
+
+        val transaction = accountService.deposit(accountId, ownerId, 300.toBigInteger())
+
+        assertEquals(1, savedStates.size)
+        assertEquals(ownerId, savedStates.single().account.ownerId)
+        assertEquals(accountId, savedStates.single().account.id)
+        assertEquals(800.toBigInteger(), savedStates.single().account.balance)
+        assertEquals(TransactionType.DEPOSIT, transaction.type)
+        assertEquals(300.toBigInteger(), transaction.amount)
+        assertEquals(800.toBigInteger(), transaction.balanceAfter)
+        assertEquals(transaction, savedStates.single().transaction)
+    }
+
+    @Test
+    fun `출금 후 변경된 계좌를 저장하고 새 출금 거래를 반환한다`() {
+        val accountId = 6L
+        val ownerId = 8L
+        val account = Account(ownerId).apply {
+            id = accountId
+            deposit(1000.toBigInteger())
+        }
+        val savedStates = mutableListOf<AccountSaveSnapshotWithTransaction>()
+
+        every { accountRepository.findByIdAndOwnerId(accountId, ownerId) } returns account
+        every { accountRepository.save(any()) } answers {
+            val accountToSave = firstArg<Account>()
+            savedStates += AccountSaveSnapshotWithTransaction(
+                accountToSave.snapshot(),
+                accountToSave.transactions.last()
+            )
+            accountToSave
+        }
+
+        val transaction = accountService.withdraw(accountId, ownerId, 300.toBigInteger())
+
+        assertEquals(1, savedStates.size)
+        assertEquals(ownerId, savedStates.single().account.ownerId)
+        assertEquals(accountId, savedStates.single().account.id)
+        assertEquals(700.toBigInteger(), savedStates.single().account.balance)
+        assertEquals(TransactionType.WITHDRAW, savedStates.single().transaction.type)
+        assertEquals(300.toBigInteger(), savedStates.single().transaction.amount)
+        assertEquals(700.toBigInteger(), savedStates.single().transaction.balanceAfter)
+        assertEquals(savedStates.single().transaction, transaction)
+    }
+
+    private fun Account.snapshot() = AccountSaveSnapshot(
+        ownerId = ownerId,
+        name = name,
+        id = id,
+        accountNumber = accountNumber,
+        balance = balance
+    )
+
+    private data class AccountSaveSnapshot(
+        val ownerId: Long,
+        val name: String,
+        val id: Long,
+        val accountNumber: String?,
+        val balance: BigInteger = BigInteger.ZERO
+    )
+
+    private data class AccountSaveSnapshotWithTransaction(
+        val account: AccountSaveSnapshot,
+        val transaction: AccountTransaction
+    )
 }
