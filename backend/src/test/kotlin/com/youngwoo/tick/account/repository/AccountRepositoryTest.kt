@@ -98,5 +98,9 @@ class AccountRepositoryTest @Autowired constructor(
         assertEquals(listOf(savedFirstAccount.id, savedSecondAccount.id), actual.map { it.id })
         assertEquals(listOf(ownerId, ownerId), actual.map { it.ownerId })
         assertEquals(listOf("첫 번째 계좌", "두 번째 계좌"), actual.map { it.name })
+        assertEquals(
+            listOf("TICK 2000-0001", "TICK 2000-0003"),
+            actual.map { it.accountNumber }
+        )
     }
 }
