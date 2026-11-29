@@ -77,13 +77,13 @@ class AccountRepositoryTest @Autowired constructor(
     @Test
     fun `소유자의 계좌 목록만 ID 오름차순으로 조회한다`() {
         val firstAccount = Account(ownerId, "첫 번째 계좌").apply {
-            assignAccountNumber("TICK 2000-0001")
+            assignAccountNumber("REPO-TEST-ACCOUNT-0001")
         }
         val otherOwnersAccount = Account(ownerId + 1, "다른 소유자의 계좌").apply {
-            assignAccountNumber("TICK 2000-0002")
+            assignAccountNumber("REPO-TEST-ACCOUNT-0002")
         }
         val secondAccount = Account(ownerId, "두 번째 계좌").apply {
-            assignAccountNumber("TICK 2000-0003")
+            assignAccountNumber("REPO-TEST-ACCOUNT-0003")
         }
 
         val savedFirstAccount = accountRepository.save(firstAccount)
@@ -99,7 +99,7 @@ class AccountRepositoryTest @Autowired constructor(
         assertEquals(listOf(ownerId, ownerId), actual.map { it.ownerId })
         assertEquals(listOf("첫 번째 계좌", "두 번째 계좌"), actual.map { it.name })
         assertEquals(
-            listOf("TICK 2000-0001", "TICK 2000-0003"),
+            listOf("REPO-TEST-ACCOUNT-0001", "REPO-TEST-ACCOUNT-0003"),
             actual.map { it.accountNumber }
         )
     }
