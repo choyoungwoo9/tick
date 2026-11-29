@@ -98,14 +98,20 @@ API 클라이언트가 소유자 ID 헤더와 요청 본문을 전송하고 서�
 
 브라우저에서 계좌를 개설하고 입금·출금한 뒤 새로고침 후 잔고와 내역이 남아 있는지 확인합니다. 프론트엔드, 실제 HTTP API, 백엔드 서비스와 전용 MySQL DB를 함께 사용합니다. 주문·체결 등 아직 목 데이터인 화면은 이 E2E 범위에 포함하지 않습니다.
 
-Docker와 백엔드가 요구하는 Java 25 환경에서 다음 명령으로 Chromium을 준비하고 테스트를 실행합니다.
+Docker와 백엔드가 요구하는 Java 25 환경에서 다음 명령으로 Playwright Chromium을 준비하고 테스트를 실행합니다. Playwright가 제공하는 브라우저를 설치할 수 있는 macOS 14 이상 환경에서 사용합니다.
 
 ```bash
 npm run test:e2e:install
 npm run test:e2e
 ```
 
-E2E 테스트는 `compose.e2e.yaml`의 전용 DB를 사용합니다. 실행을 시작할 때 해당 E2E 전용 DB 볼륨을 초기화하고, 종료할 때 컨테이너와 볼륨을 제거합니다. 서비스 DB(`tick`, 포트 3307)는 사용하지 않습니다. Playwright는 5173과 8080 포트를 사용하므로 해당 포트가 비어 있어야 합니다.
+E2E 테스트는 `compose.e2e.yaml`의 전용 DB를 사용합니다. 백엔드 시작 스크립트가 해당 E2E 전용 DB 볼륨을 초기화한 뒤 DB가 준비될 때까지 기다립니다. 테스트 종료 후 컨테이너와 볼륨을 제거합니다. 서비스 DB(`tick`, 포트 3307)는 사용하지 않습니다. Playwright Chromium은 `frontend/.playwright-browsers`에 설치합니다. Playwright는 5173과 8080 포트를 사용하므로 해당 포트가 비어 있어야 합니다.
+
+macOS 13에서는 Playwright Chromium 설치를 지원하지 않습니다. Google Chrome이 설치되어 있다면 다음처럼 실행할 수 있습니다.
+
+```bash
+PLAYWRIGHT_BROWSER_CHANNEL=chrome npm run test:e2e
+```
 
 계좌 API는 `X-Owner-Id` 헤더로 소유자를 구분하며 로그인 절차는 아직 구현되어 있지 않습니다. 주문 전송, 자동 매칭, 실시간 시세 전송도 연결되어 있지 않습니다. 취소 처리 중 경합이나 응답 재처리 등의 서버 동작도 재현하지 않습니다.
 
