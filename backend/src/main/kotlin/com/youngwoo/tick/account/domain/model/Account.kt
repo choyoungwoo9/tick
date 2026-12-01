@@ -24,8 +24,8 @@ class Account private constructor(
         get() = _transactions.toMutableList()
 
     fun deposit(amount: BigInteger){
-        if(amount < BigInteger.ZERO)
-            throw TickException("계좌 입금 금액은 음수일 수 없습니다.", code = "INVALID_AMOUNT")
+        if(amount <= BigInteger.ZERO)
+            throw TickException("계좌 입금 금액은 0보다 커야 합니다.", code = "INVALID_AMOUNT")
         balance += amount
         _transactions.add(
             AccountTransaction(
@@ -37,8 +37,8 @@ class Account private constructor(
     }
 
     fun withdraw(amount: BigInteger){
-        if(amount < BigInteger.ZERO)
-            throw TickException("계좌 출금 금액은 음수일 수 없습니다.", code = "INVALID_AMOUNT")
+        if(amount <= BigInteger.ZERO)
+            throw TickException("계좌 출금 금액은 0보다 커야 합니다.", code = "INVALID_AMOUNT")
         if(balance < amount)
             throw TickException("계좌의 잔액보다 큰 금액을 출금할 수 없습니다.", code = "INSUFFICIENT_BALANCE")
         balance -= amount

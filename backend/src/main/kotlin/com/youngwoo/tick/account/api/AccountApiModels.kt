@@ -44,7 +44,7 @@ data class AccountResponse(
 data class CreateTransactionRequest(
     val type: TransactionType,
     @field:NotBlank(message = "amount는 필수입니다.")
-    @field:Pattern(regexp = "^[0-9]+$", message = "amount는 0 이상의 정수 문자열이어야 합니다.")
+    @field:Pattern(regexp = "^[0-9]*[1-9][0-9]*$", message = "amount는 양의 정수 문자열이어야 합니다.")
     val amount: String
 )
 

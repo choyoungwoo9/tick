@@ -255,6 +255,11 @@ class AccountControllerTest @Autowired constructor(
     }
 
     @Test
+    fun `0원 거래 금액은 거절한다`() {
+        assertInvalidTransactionRequest("""{"type":"DEPOSIT","amount":"0"}""")
+    }
+
+    @Test
     fun `숫자가 아닌 거래 금액은 거절한다`() {
         assertInvalidTransactionRequest("""{"type":"DEPOSIT","amount":"1a"}""")
     }

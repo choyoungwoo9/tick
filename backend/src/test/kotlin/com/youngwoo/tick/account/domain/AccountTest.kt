@@ -103,6 +103,38 @@ class AccountTest {
     }
 
     @Test
+    fun `0원 입금은 거절되고 계좌 상태는 유지된다`() {
+        val account = Account.create(ownerId).apply {
+            deposit(1000.toBigInteger())
+        }
+        val transactionsBefore = account.transactions
+
+        val exception = assertThrows<TickException> {
+            account.deposit(BigInteger.ZERO)
+        }
+
+        assertEquals("INVALID_AMOUNT", exception.code)
+        assertEquals(1000.toBigInteger(), account.balance)
+        assertEquals(transactionsBefore, account.transactions)
+    }
+
+    @Test
+    fun `0원 출금은 거절되고 계좌 상태는 유지된다`() {
+        val account = Account.create(ownerId).apply {
+            deposit(1000.toBigInteger())
+        }
+        val transactionsBefore = account.transactions
+
+        val exception = assertThrows<TickException> {
+            account.withdraw(BigInteger.ZERO)
+        }
+
+        assertEquals("INVALID_AMOUNT", exception.code)
+        assertEquals(1000.toBigInteger(), account.balance)
+        assertEquals(transactionsBefore, account.transactions)
+    }
+
+    @Test
     fun `계좌 생성 시 ID가 없어도 계좌 번호를 발급한다`() {
         val account = Account.create(ownerId)
 
