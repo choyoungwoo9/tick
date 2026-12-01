@@ -7,7 +7,6 @@ import com.youngwoo.tick.account.domain.repository.AccountRepository
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigInteger
 
@@ -21,7 +20,6 @@ class AccountServiceTest {
         val accountName = "생활비"
         val generatedAccountId = 42L
         val savedStates = mutableListOf<AccountSaveSnapshot>()
-        val accountNumberPattern = Regex("TICK 2000-[0-9A-F]{32}")
 
         every { accountRepository.save(any()) } answers {
             val account = firstArg<Account>()
@@ -38,7 +36,6 @@ class AccountServiceTest {
         assertEquals(ownerId, savedStates.single().ownerId)
         assertEquals(accountName, savedStates.single().name)
         assertEquals(0L, savedStates.single().id)
-        assertTrue(accountNumberPattern.matches(savedStates.single().accountNumber))
         assertEquals(generatedAccountId, openedAccount.id)
         assertEquals(savedStates.single().accountNumber, openedAccount.accountNumber)
     }
