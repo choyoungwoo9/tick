@@ -2,7 +2,7 @@ CREATE TABLE accounts (
     id BIGINT NOT NULL AUTO_INCREMENT,
     owner_id BIGINT NOT NULL,
     name VARCHAR(24) NOT NULL,
-    account_number VARCHAR(32) NULL,
+    account_number VARCHAR(48) NOT NULL,
     opened_at DATETIME(6) NOT NULL,
     balance LONGTEXT NOT NULL,
     PRIMARY KEY (id),

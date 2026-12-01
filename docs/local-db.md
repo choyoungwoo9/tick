@@ -47,6 +47,12 @@ mysql -h 127.0.0.1 -P 3307 -u tick -p tick
 docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot tick' < backend/src/main/resources/migrations/002_add_account_name_and_number.sql
 ```
 
+계좌 번호를 계좌 ID와 분리하고 컬럼을 필수 값으로 변경한다. 기존 번호는 유지된다.
+
+```bash
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot tick' < backend/src/main/resources/migrations/003_require_independent_account_number.sql
+```
+
 ## 상태 확인과 종료
 
 ```bash

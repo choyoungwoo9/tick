@@ -8,9 +8,11 @@ import jakarta.persistence.EntityManager
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.transaction.annotation.Transactional
 
@@ -26,7 +28,7 @@ class AccountRepositoryTest @Autowired constructor(
 
     @Test
     fun `계좌를 저장할 수 있다`(){
-        val account = Account(ownerId)
+        val account = Account.create(ownerId)
         account.deposit(500.toBigInteger())
         val savedAccount = accountRepository.save(account)
 
@@ -46,7 +48,7 @@ class AccountRepositoryTest @Autowired constructor(
 
     @Test
     fun `기존 계좌를 저장하면 기존 거래는 유지하고 새 거래만 추가한다`() {
-        val account = Account(ownerId)
+        val account = Account.create(ownerId)
         account.deposit(500.toBigInteger())
         val savedAccount = accountRepository.save(account)
 
@@ -76,15 +78,9 @@ class AccountRepositoryTest @Autowired constructor(
 
     @Test
     fun `소유자의 계좌 목록만 ID 오름차순으로 조회한다`() {
-        val firstAccount = Account(ownerId, "첫 번째 계좌").apply {
-            assignAccountNumber("REPO-TEST-ACCOUNT-0001")
-        }
-        val otherOwnersAccount = Account(ownerId + 1, "다른 소유자의 계좌").apply {
-            assignAccountNumber("REPO-TEST-ACCOUNT-0002")
-        }
-        val secondAccount = Account(ownerId, "두 번째 계좌").apply {
-            assignAccountNumber("REPO-TEST-ACCOUNT-0003")
-        }
+        val firstAccount = Account.create(ownerId, "첫 번째 계좌")
+        val otherOwnersAccount = Account.create(ownerId + 1, "다른 소유자의 계좌")
+        val secondAccount = Account.create(ownerId, "두 번째 계좌")
 
         val savedFirstAccount = accountRepository.save(firstAccount)
         val savedOtherOwnersAccount = accountRepository.save(otherOwnersAccount)
@@ -99,8 +95,29 @@ class AccountRepositoryTest @Autowired constructor(
         assertEquals(listOf(ownerId, ownerId), actual.map { it.ownerId })
         assertEquals(listOf("첫 번째 계좌", "두 번째 계좌"), actual.map { it.name })
         assertEquals(
-            listOf("REPO-TEST-ACCOUNT-0001", "REPO-TEST-ACCOUNT-0003"),
+            listOf(firstAccount.accountNumber, secondAccount.accountNumber),
             actual.map { it.accountNumber }
         )
+    }
+
+    @Test
+    fun `이미 사용 중인 계좌 번호는 데이터베이스에서 거부한다`() {
+        val existingAccount = accountRepository.save(Account.create(ownerId, "기존 계좌"))
+        entityManager.flush()
+
+        val duplicateAccount = Account.restore(
+            id = 0L,
+            ownerId = ownerId,
+            name = "중복 번호 계좌",
+            accountNumber = existingAccount.accountNumber,
+            openedAt = existingAccount.openedAt,
+            balance = 0.toBigInteger(),
+            transactions = mutableListOf()
+        )
+
+        assertThrows<DataIntegrityViolationException> {
+            accountRepository.save(duplicateAccount)
+            entityManager.flush()
+        }
     }
 }

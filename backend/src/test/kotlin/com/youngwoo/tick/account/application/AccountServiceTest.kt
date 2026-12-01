@@ -7,6 +7,7 @@ import com.youngwoo.tick.account.domain.repository.AccountRepository
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.math.BigInteger
 
@@ -15,11 +16,12 @@ class AccountServiceTest {
     private val accountService = AccountService(accountRepository)
 
     @Test
-    fun `계좌 개설 시 생성된 ID로 계좌 번호를 발급해 다시 저장한다`() {
+    fun `계좌 개설 시 ID 없이 번호를 만들고 한 번 저장한다`() {
         val ownerId = 1L
         val accountName = "생활비"
         val generatedAccountId = 42L
         val savedStates = mutableListOf<AccountSaveSnapshot>()
+        val accountNumberPattern = Regex("TICK 2000-[0-9A-F]{32}")
 
         every { accountRepository.save(any()) } answers {
             val account = firstArg<Account>()
@@ -32,22 +34,20 @@ class AccountServiceTest {
 
         val openedAccount = accountService.openAccount(ownerId, accountName)
 
-        assertEquals(
-            listOf(
-                AccountSaveSnapshot(ownerId, accountName, 0L, null),
-                AccountSaveSnapshot(ownerId, accountName, generatedAccountId, "TICK 2000-0042")
-            ),
-            savedStates
-        )
+        assertEquals(1, savedStates.size)
+        assertEquals(ownerId, savedStates.single().ownerId)
+        assertEquals(accountName, savedStates.single().name)
+        assertEquals(0L, savedStates.single().id)
+        assertTrue(accountNumberPattern.matches(savedStates.single().accountNumber))
         assertEquals(generatedAccountId, openedAccount.id)
-        assertEquals("TICK 2000-0042", openedAccount.accountNumber)
+        assertEquals(savedStates.single().accountNumber, openedAccount.accountNumber)
     }
 
     @Test
     fun `입금 후 변경된 계좌를 저장하고 새 입금 거래를 반환한다`() {
         val accountId = 5L
         val ownerId = 7L
-        val account = Account(ownerId).apply {
+        val account = Account.create(ownerId).apply {
             id = accountId
             deposit(500.toBigInteger())
         }
@@ -79,7 +79,7 @@ class AccountServiceTest {
     fun `출금 후 변경된 계좌를 저장하고 새 출금 거래를 반환한다`() {
         val accountId = 6L
         val ownerId = 8L
-        val account = Account(ownerId).apply {
+        val account = Account.create(ownerId).apply {
             id = accountId
             deposit(1000.toBigInteger())
         }
@@ -119,7 +119,7 @@ class AccountServiceTest {
         val ownerId: Long,
         val name: String,
         val id: Long,
-        val accountNumber: String?,
+        val accountNumber: String,
         val balance: BigInteger = BigInteger.ZERO
     )
 

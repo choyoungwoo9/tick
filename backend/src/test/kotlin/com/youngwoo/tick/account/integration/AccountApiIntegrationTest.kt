@@ -37,7 +37,7 @@ class AccountApiIntegrationTest @Autowired constructor(
             .andExpect(status().isOk)
             .andExpect(jsonPath("$.accountId").value(accountId))
             .andExpect(jsonPath("$.name").value("주거래 모의계좌"))
-            .andExpect(jsonPath("$.number").value("TICK 2000-${accountId.toString().padStart(4, '0')}"))
+            .andExpect(jsonPath("$.number").value(org.hamcrest.Matchers.matchesPattern("TICK 2000-[0-9A-F]{32}")))
             .andExpect(jsonPath("$.balance").value("0"))
     }
 

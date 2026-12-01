@@ -26,10 +26,8 @@ class AccountServiceIntegrationTest @Autowired constructor(
 
         val accountAfterOpening = accountService.getAccount(openedAccount.id, ownerId)
         assertEquals(openedAccount.id, accountAfterOpening.id)
-        assertEquals(
-            "TICK 2000-${openedAccount.id.toString().padStart(4, '0')}",
-            accountAfterOpening.accountNumber
-        )
+        assertTrue(openedAccount.accountNumber.matches(Regex("TICK 2000-[0-9A-F]{32}")))
+        assertEquals(openedAccount.accountNumber, accountAfterOpening.accountNumber)
 
         val deposit = accountService.deposit(openedAccount.id, ownerId, 1_000.toBigInteger())
         val withdrawal = accountService.withdraw(openedAccount.id, ownerId, 200.toBigInteger())

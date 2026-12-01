@@ -3,31 +3,25 @@ package com.youngwoo.tick.account.domain.model
 import com.youngwoo.tick.TickException
 import java.math.BigInteger
 import java.time.LocalDateTime
+import java.util.UUID
 
-class Account(
+class Account private constructor(
     val ownerId: Long,
-    val name: String = "모의 계좌",
-    val openedAt: LocalDateTime = LocalDateTime.now()
+    val name: String,
+    val openedAt: LocalDateTime,
+    val accountNumber: String
 ) {
+    init {
+        require(accountNumber.isNotBlank()) { "계좌 번호는 비어 있을 수 없습니다." }
+    }
+
     var id: Long = 0
     var balance: BigInteger = BigInteger.ZERO
-        private set
-    var accountNumber: String? = null
         private set
     private var _transactions: MutableList<AccountTransaction> = mutableListOf()
 
     val transactions: List<AccountTransaction>
         get() = _transactions.toMutableList()
-
-    fun assignAccountNumber(accountNumber: String) {
-        if (accountNumber.isBlank()) {
-            throw TickException("계좌 번호는 비어 있을 수 없습니다.")
-        }
-        if (this.accountNumber != null) {
-            throw TickException("계좌 번호가 이미 발급되었습니다.")
-        }
-        this.accountNumber = accountNumber
-    }
 
     fun deposit(amount: BigInteger){
         if(amount < BigInteger.ZERO)
@@ -58,18 +52,31 @@ class Account(
     }
 
     companion object {
+        fun create(
+            ownerId: Long,
+            name: String = "모의 계좌",
+            openedAt: LocalDateTime = LocalDateTime.now()
+        ): Account = Account(
+            ownerId = ownerId,
+            name = name,
+            openedAt = openedAt,
+            accountNumber = generateAccountNumber()
+        )
+
+        private fun generateAccountNumber(): String =
+            "TICK 2000-${UUID.randomUUID().toString().replace("-", "").uppercase()}"
+
         fun restore(
             id: Long,
             ownerId: Long,
             name: String,
-            accountNumber: String?,
+            accountNumber: String,
             openedAt: LocalDateTime,
             balance: BigInteger,
             transactions: MutableList<AccountTransaction>
         ): Account {
-            val account = Account(ownerId, name, openedAt)
+            val account = Account(ownerId, name, openedAt, accountNumber)
             account.id = id
-            account.accountNumber = accountNumber
             account.balance = balance
             account._transactions = transactions
             return account

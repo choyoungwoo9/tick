@@ -23,8 +23,8 @@ open class AccountEntity(
     open var ownerId: Long,
     @field:Column(name = "name", nullable = false, length = 24)
     open var name: String,
-    @field:Column(name = "account_number", unique = true, length = 32)
-    open var accountNumber: String? = null,
+    @field:Column(name = "account_number", nullable = false, unique = true, length = 48)
+    open var accountNumber: String = "",
     @field:Column(name = "opened_at", nullable = false)
     open var openedAt: LocalDateTime = LocalDateTime.now()
 ) {
@@ -73,8 +73,7 @@ open class AccountEntity(
         id = id ?: 0L,
         ownerId = ownerId,
         name = name,
-        accountNumber = accountNumber
-            ?: throw IllegalStateException("저장된 계좌에 번호가 없습니다."),
+        accountNumber = accountNumber,
         balance = balance.toBigInteger(),
         openedAt = openedAt
     )

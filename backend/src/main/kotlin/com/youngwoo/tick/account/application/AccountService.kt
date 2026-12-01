@@ -13,11 +13,8 @@ class AccountService(
     private val accountRepository: AccountRepository
 ) {
     @Transactional
-    fun openAccount(ownerId: Long, name: String = "모의 계좌"): Account {
-        val savedAccount = accountRepository.save(Account(ownerId, name))
-        savedAccount.assignAccountNumber(accountNumberFor(savedAccount.id))
-        return accountRepository.save(savedAccount)
-    }
+    fun openAccount(ownerId: Long, name: String = "모의 계좌"): Account =
+        accountRepository.save(Account.create(ownerId, name))
 
     @Transactional(readOnly = true)
     fun getAccount(accountId: Long, ownerId: Long): Account =
@@ -52,7 +49,4 @@ class AccountService(
         val account = accountRepository.findByIdAndOwnerId(accountId, ownerId)
         return account.transactions
     }
-
-    private fun accountNumberFor(accountId: Long): String =
-        "TICK 2000-${accountId.toString().padStart(4, '0')}"
 }

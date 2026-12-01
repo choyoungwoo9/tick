@@ -26,8 +26,7 @@ data class AccountResponse(
         fun from(account: Account): AccountResponse = AccountResponse(
             accountId = account.id,
             name = account.name,
-            number = account.accountNumber
-                ?: throw IllegalStateException("저장된 계좌에 번호가 없습니다."),
+            number = account.accountNumber,
             balance = account.balance.toString(),
             openedAt = account.openedAt
         )
