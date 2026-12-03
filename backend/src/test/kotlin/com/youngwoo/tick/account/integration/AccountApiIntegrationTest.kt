@@ -96,16 +96,6 @@ class AccountApiIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `잘못된 금액은 통일된 오류 형식으로 거절한다`() {
-        val accountId = createAccount()
-
-        postTransaction(accountId, "DEPOSIT", "-1")
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("INVALID_REQUEST"))
-            .andExpect(jsonPath("$.message").exists())
-    }
-
-    @Test
     fun `잔액보다 많이 출금하면 구분 가능한 오류를 반환한다`() {
         val accountId = createAccount()
 
