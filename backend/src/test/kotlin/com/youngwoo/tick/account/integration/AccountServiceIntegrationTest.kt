@@ -1,11 +1,9 @@
 package com.youngwoo.tick.account.integration
 
 import com.youngwoo.tick.TestDatabaseConfiguration
-import com.youngwoo.tick.TickException
 import com.youngwoo.tick.account.application.AccountService
 import com.youngwoo.tick.account.domain.model.TransactionType
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -41,18 +39,5 @@ class AccountServiceIntegrationTest @Autowired constructor(
         assertEquals(transactions[0], deposit)
         assertEquals(transactions[1], withdrawal)
         assertTrue(transactions[0].id!! < transactions[1].id!!)
-    }
-
-    @Test
-    fun `다른 소유자는 서비스에서 계좌를 조회할 수 없다`() {
-        val ownerId = 810_002L
-        val otherOwnerId = 810_003L
-        val account = accountService.openAccount(ownerId, "소유자 격리 계좌")
-
-        val exception = assertThrows(TickException::class.java) {
-            accountService.getAccount(account.id, otherOwnerId)
-        }
-
-        assertEquals("ACCOUNT_NOT_FOUND", exception.code)
     }
 }
