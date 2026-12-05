@@ -19,7 +19,7 @@ TICK은 주문과 체결의 정확성, 데이터 일관성, 동시 요청과 장
 | [AI 해설지](<AI 해설지/README.md>) | 기술과 비즈니스 개념, 코드 흐름, 설계 이유를 설명한다. | AI가 전체 작성 |
 | [개발일지](개발일지/README.md) | 진행하며 이해한 기술과 비즈니스, 문제 해결과 고민을 기록한다. | 사람이 직접 작성 |
 | [셀프 회의록](<셀프 회의록, Sprint, Work Log/셀프 회의록/README.md>) | 합의된 프로젝트 결정과 그 이유를 기록한다. | AI가 작성 |
-| [Story Log](<셀프 회의록, Sprint, Work Log/Story Log/README.md>) | 스토리가 끝날 때 스토리 단위의 기록을 남긴다. | 사람이 직접 작성 |
+| [Story Log](<셀프 회의록, Sprint, Work Log/Story Log/README.md>) | 스토리가 끝날 때 그 스토리를 회고한다. | 사람이 직접 작성 |
 | [Work Log](<셀프 회의록, Sprint, Work Log/Work Log/README.md>) | 사용자가 `작업끝~` 등으로 당일 종료를 알리면 그날 작업을 기록한다. | AI가 작성 |
 
 ## 이전 프로젝트 기록
