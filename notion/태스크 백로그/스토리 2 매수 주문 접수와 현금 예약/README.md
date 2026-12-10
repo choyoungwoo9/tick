@@ -83,6 +83,26 @@
 
 후보를 대조할 때 보유 현금 10만 원에 예약이 없는 계좌에 각각 7만 원이 필요한 주문 두 건과, 각각 4만 원이 필요한 주문 두 건을 별도 상황으로 본다. 전자는 한 건 접수·한 건 자산 부족 거절, 후자는 두 건 접수와 예약 현금 8만 원·주문 가능 금액 2만 원이 기대 결과다. 이를 기준으로 자산 부족과 저장 충돌을 구분하고, 실제 성능을 비교할 경우 같은 계좌에 요청을 집중한 경우와 여러 계좌로 분산한 경우를 나눠 대기·재시도를 관찰한다.
 
+### 비관적·낙관적 잠금 학습 목표
+
+같은 계좌에 매수 주문·입금·출금이 겹치는 상황을 바탕으로, 비관적 잠금과 낙관적 잠금이 언제 충돌을 막는지 설명한다. JPA 코드가 MySQL에서 어떤 SQL로 실행되는지, 어떤 조건에서 대기하거나 재시도가 필요한지, 잠금 범위가 어디까지인지 연결해서 이해한다.
+
+#### 읽을거리
+
+1. [ ] **Vlad Mihalcea.** 갱신 유실과 재시도 비용을 기준으로 두 방식을 비교한다. [Optimistic vs. Pessimistic Locking](https://vladmihalcea.com/optimistic-vs-pessimistic-locking/)
+2. [ ] **Vlad Mihalcea.** JPA 락 옵션이 SQL과 버전 검증에 어떻게 반영되는지 확인한다. [A beginner's guide to Java Persistence locking](https://vladmihalcea.com/a-beginners-guide-to-java-persistence-locking/)
+3. [ ] **Martin Fowler.** DB 트랜잭션 하나와 사용자 편집처럼 여러 트랜잭션에 걸칠 수 있는 업무 흐름을 구분한다. [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html)
+4. [ ] **당근 기술 블로그.** InnoDB가 레코드와 인덱스 범위에 잠금을 거는 조건과 데드락이 발생한 사례를 살핀다. [MySQL Gap Lock 다시보기](https://medium.com/daangn/mysql-gap-lock-%EB%8B%A4%EC%8B%9C%EB%B3%B4%EA%B8%B0-7f47ea3f68bc)
+5. [ ] **우아한형제들 기술블로그.** `GET_LOCK`의 커넥션 범위와 업무 트랜잭션의 시작·종료 시점을 비교한다. [MySQL을 이용한 분산락으로 여러 서버에 걸친 동시성 관리](https://techblog.woowahan.com/2631/)
+6. [ ] **카카오페이 기술 블로그.** 외부 API 호출을 분리한 이유와 분산 락, 멱등성 각각이 해결하는 문제를 살핀다. [주니어 서버 개발자가 유저향 서비스를 개발하며 마주쳤던 이슈와 해결 방안](https://tech.kakaopay.com/post/troubleshooting-logs-as-a-junior-developer/)
+7. [ ] **우아한형제들 기술블로그.** 서로 다른 요청이 겹치는 상황에서 락과 상태 키가 상태 전이를 어떻게 제어하는지 살핀다. [WMS 재고 이관을 위한 분산 락 사용기](https://techblog.woowahan.com/17416/)
+
+#### 완료 기준
+
+- [ ] 사용자가 일곱 편을 읽고, 이해한 점과 남은 질문을 대화에서 자기 말로 설명한다.
+- [ ] TICK의 동시 매수와 주문·입출금 경합에 두 방식을 적용했을 때, 어디서 기다리거나 어떤 변경을 감지하는지 설명한다. 실제 테스트 DB의 SQL과 거래 결과에서 확인한 부분을 기록한다.
+- [ ] 사용자가 TICK에서 계좌 행 잠금을 선택한 이유, 낙관적 잠금이 더 적합할 수 있는 조건, 각 방식의 한계와 검증 결과를 담은 기술 글 한 편을 직접 작성한다.
+
 ### 결정한 방식 — 매수 주문·입금·출금의 계좌 행 잠금
 
 2026-12-10에 매수 주문 접수, 입금, 출금이 같은 계좌 행을 먼저 잠근 뒤 금액을 읽기로 했다. 기존 금액 계산을 유지하면서 앞 요청이 커밋한 보유 현금과 예약 현금을 다음 요청이 기준으로 삼을 수 있다. 계좌 금액과 무관한 검사는 잠금 전에 끝내고, 금액을 읽고 변경 결과를 저장하는 동안 잠금을 유지한다.
