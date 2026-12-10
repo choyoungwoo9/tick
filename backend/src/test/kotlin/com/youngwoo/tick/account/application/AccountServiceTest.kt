@@ -48,7 +48,7 @@ class AccountServiceTest {
             deposit(1_000.toBigInteger())
         }
         val transactionsAtSave = mutableListOf<AccountTransaction>()
-        every { accountRepository.findByIdAndOwnerId(accountId, ownerId) } returns account
+        every { accountRepository.findByIdAndOwnerIdForUpdate(accountId, ownerId) } returns account
         every { accountRepository.save(any()) } answers {
             val accountToSave = firstArg<Account>()
             val transactions = accountToSave.transactions.toMutableList()

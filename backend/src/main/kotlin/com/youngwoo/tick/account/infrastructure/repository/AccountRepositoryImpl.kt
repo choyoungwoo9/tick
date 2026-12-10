@@ -21,6 +21,10 @@ class AccountRepositoryImpl(
     override fun findAllByOwnerId(ownerId: Long): List<AccountSummary> =
         accountJpaRepository.findAllByOwnerIdOrderByIdAsc(ownerId).map(AccountEntity::summary)
 
+    override fun findByIdAndOwnerIdForUpdate(id: Long, ownerId: Long): Account =
+        accountJpaRepository.findByIdAndOwnerIdForUpdate(id, ownerId)?.domain()
+            ?: throw TickException("계좌를 찾을 수 없습니다.", code = "ACCOUNT_NOT_FOUND")
+
     override fun save(account: Account): Account {
         val accountEntity = if (account.id == 0L) {
             AccountEntity.from(account).also { entity ->
@@ -33,6 +37,7 @@ class AccountRepositoryImpl(
             existingEntity.name = account.name
             existingEntity.accountNumber = account.accountNumber
             existingEntity.balance = account.balance.toString()
+            existingEntity.reservedCash = account.reservedCash.toString()
             account.transactions
                 .drop(existingEntity.transactions.size)
                 .forEach(existingEntity::addTransaction)

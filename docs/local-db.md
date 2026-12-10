@@ -53,6 +53,12 @@ docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroo
 docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot tick' < backend/src/main/resources/migrations/003_require_independent_account_number.sql
 ```
 
+기존 서비스 DB에 매수 주문 테이블과 계좌의 예약 현금을 추가한다. 기존 계좌의 예약 현금은 0원으로 시작한다.
+
+```bash
+docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot tick' < backend/src/main/resources/migrations/004_add_buy_orders_and_cash_reservations.sql
+```
+
 ## 상태 확인과 종료
 
 ```bash

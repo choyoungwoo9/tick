@@ -5,6 +5,7 @@ import com.youngwoo.tick.account.domain.model.AccountSummary
 
 interface AccountRepository {
     fun findByIdAndOwnerId(id: Long, ownerId: Long): Account
+    fun findByIdAndOwnerIdForUpdate(id: Long, ownerId: Long): Account
     fun findAllByOwnerId(ownerId: Long): List<AccountSummary>
     fun save(account: Account): Account
 }

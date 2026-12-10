@@ -18,6 +18,12 @@ class Account private constructor(
     var id: Long = 0
     var balance: BigInteger = BigInteger.ZERO
         private set
+    var reservedCash: BigInteger = BigInteger.ZERO
+        private set
+
+    val availableCash: BigInteger
+        get() = balance - reservedCash
+
     private var _transactions: MutableList<AccountTransaction> = mutableListOf()
 
     val transactions: List<AccountTransaction>
@@ -39,8 +45,8 @@ class Account private constructor(
     fun withdraw(amount: BigInteger){
         if(amount <= BigInteger.ZERO)
             throw TickException("계좌 출금 금액은 0보다 커야 합니다.", code = "INVALID_AMOUNT")
-        if(balance < amount)
-            throw TickException("계좌의 잔액보다 큰 금액을 출금할 수 없습니다.", code = "INSUFFICIENT_BALANCE")
+        if(availableCash < amount)
+            throw TickException("출금 가능 금액이 부족합니다.", code = "INSUFFICIENT_BALANCE")
         balance -= amount
         _transactions.add(
             AccountTransaction(
@@ -49,6 +55,14 @@ class Account private constructor(
                 LocalDateTime.now(),
                 balanceAfter = balance
             ))
+    }
+
+    fun reserveCashForBuyOrder(amount: BigInteger) {
+        require(amount > BigInteger.ZERO)
+        if (availableCash < amount) {
+            throw TickException("주문 가능 금액이 부족합니다.", code = "INSUFFICIENT_ORDER_CASH")
+        }
+        reservedCash += amount
     }
 
     companion object {
@@ -73,11 +87,13 @@ class Account private constructor(
             accountNumber: String,
             openedAt: LocalDateTime,
             balance: BigInteger,
-            transactions: MutableList<AccountTransaction>
+            transactions: MutableList<AccountTransaction>,
+            reservedCash: BigInteger = BigInteger.ZERO
         ): Account {
             val account = Account(ownerId, name, openedAt, accountNumber)
             account.id = id
             account.balance = balance
+            account.reservedCash = reservedCash
             account._transactions = transactions
             return account
         }

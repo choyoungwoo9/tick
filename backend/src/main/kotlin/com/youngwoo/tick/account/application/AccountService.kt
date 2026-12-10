@@ -32,14 +32,14 @@ class AccountService(
 
     @Transactional
     fun deposit(accountId: Long, ownerId: Long, amount: BigInteger): AccountTransaction {
-        val account = accountRepository.findByIdAndOwnerId(accountId, ownerId)
+        val account = accountRepository.findByIdAndOwnerIdForUpdate(accountId, ownerId)
         account.deposit(amount)
         return accountRepository.save(account).transactions.last()
     }
 
     @Transactional
     fun withdraw(accountId: Long, ownerId: Long, amount: BigInteger): AccountTransaction {
-        val account = accountRepository.findByIdAndOwnerId(accountId, ownerId)
+        val account = accountRepository.findByIdAndOwnerIdForUpdate(accountId, ownerId)
         account.withdraw(amount)
         return accountRepository.save(account).transactions.last()
     }

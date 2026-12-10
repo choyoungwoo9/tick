@@ -35,6 +35,9 @@ open class AccountEntity(
     @field:Column(name = "balance", nullable = false, columnDefinition = "LONGTEXT")
     open var balance: String = "0"
 
+    @field:Column(name = "reserved_cash", nullable = false, columnDefinition = "LONGTEXT")
+    open var reservedCash: String = "0"
+
     @field:OneToMany(mappedBy = "account", cascade = [CascadeType.ALL])
     @field:OrderBy("id ASC")
     open var transactions: MutableList<AccountTransactionEntity> = mutableListOf()
@@ -62,7 +65,8 @@ open class AccountEntity(
             accountNumber = accountNumber,
             openedAt = openedAt,
             balance = balance.toBigInteger(),
-            transactions = transactions
+            transactions = transactions,
+            reservedCash = reservedCash.toBigInteger()
         )
     }
 
@@ -87,6 +91,7 @@ open class AccountEntity(
         ).apply {
             id = account.id.takeIf { it != 0L }
             balance = account.balance.toString()
+            reservedCash = account.reservedCash.toString()
         }
     }
 }
