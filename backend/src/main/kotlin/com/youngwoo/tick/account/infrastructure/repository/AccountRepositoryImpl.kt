@@ -22,7 +22,7 @@ class AccountRepositoryImpl(
         accountJpaRepository.findAllByOwnerIdOrderByIdAsc(ownerId).map(AccountEntity::summary)
 
     override fun findByIdAndOwnerIdForUpdate(id: Long, ownerId: Long): Account =
-        accountJpaRepository.findByIdAndOwnerIdForUpdate(id, ownerId)?.domain()
+        accountJpaRepository.findForUpdateByIdAndOwnerId(id, ownerId)?.domain()
             ?: throw TickException("계좌를 찾을 수 없습니다.", code = "ACCOUNT_NOT_FOUND")
 
     override fun save(account: Account): Account {
