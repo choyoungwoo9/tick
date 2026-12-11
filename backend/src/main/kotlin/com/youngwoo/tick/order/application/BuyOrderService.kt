@@ -19,13 +19,13 @@ class BuyOrderService(
         ownerId: Long,
         symbol: String,
         limitPrice: BigInteger,
-        quantity: BigInteger
+        quantity: BigInteger,
+        receivedAt: LocalDateTime
     ): AcceptedBuyOrder {
-        val order = BuyOrder.submit(accountId, symbol, limitPrice, quantity)
+        val order = BuyOrder.submit(accountId, symbol, limitPrice, quantity, acceptedAt = receivedAt)
         val account = accountRepository.findByIdAndOwnerIdForUpdate(accountId, ownerId)
         account.reserveCashForBuyOrder(order.requiredCash)
 
-        order.accept(LocalDateTime.now())
         val savedOrder = buyOrderRepository.save(order)
         accountRepository.save(account)
         return AcceptedBuyOrder(savedOrder, account.availableCash)

@@ -144,7 +144,7 @@ A가 먼저 잠금을 얻어 7만 원 예약을 커밋하면 B는 그 뒤에 가
 
 `BuyOrderTerms`를 `data class`로 바꿔 주 생성자의 종목 코드·지정가·수량으로 동등성을 표현했다. 생성자와 `copy()`는 같은 도메인 검증과 수수료·예약 필요액 계산을 거친다. [매수 주문 조건](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrderTerms.kt)
 
-컨트롤러에서 요청의 가격·수량을 숫자로 변환하며 실패하면 정수 형식을 안내한다. `BuyOrder.submit()`은 계좌를 잠그기 전에 주문 조건을 검증하고 예약 필요액을 계산해 제출 상태의 주문을 만든다. 계좌의 현금 예약에 성공하면 같은 주문에 `accept()`를 호출해 접수 상태와 접수 시각, 주문별 예약액을 기록한다. 접수된 주문을 계좌의 예약 현금과 함께 저장한다. [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt) · [매수 주문 접수 컨트롤러](../../../backend/src/main/kotlin/com/youngwoo/tick/order/api/BuyOrderController.kt)
+컨트롤러는 요청 처리를 시작할 때 서버 시각을 기록하고 가격·수량을 숫자로 변환한다. 변환에 실패하면 정수 형식을 안내한다. `BuyOrder.submit()`은 계좌를 잠그기 전에 주문 조건을 검증하고 예약 필요액을 계산해, 요청 수신 시각을 `acceptedAt`으로 가진 주문을 만든다. 계좌의 현금 예약에 성공한 경우에만 주문과 계좌를 같은 트랜잭션에서 저장한다. [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt) · [매수 주문 접수 컨트롤러](../../../backend/src/main/kotlin/com/youngwoo/tick/order/api/BuyOrderController.kt)
 
 1단계 최초 구현에서는 백엔드와 테스트 소스 컴파일을 확인했다. 2026-12-11 도메인 설계 원칙 적용 후에는 백엔드 `compileKotlin`을 확인했다. 실제 MySQL에서 SQL과 거래 결과를 확인하는 실행은 사용자와 시점을 맞춘다.
 

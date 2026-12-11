@@ -26,11 +26,12 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
         @RequestHeader("X-Owner-Id") @Positive ownerId: Long,
         @RequestBody request: BuyOrderRequest
     ): ResponseEntity<BuyOrderResponse> {
+        val receivedAt = LocalDateTime.now()
         val limitPrice = request.limitPrice.toBigIntegerOrNull()
             ?: throw TickException("주문 가격을 정수 형식으로 입력해 주세요.", code = "INVALID_ORDER_PRICE")
         val quantity = request.quantity.toBigIntegerOrNull()
             ?: throw TickException("주문 수량을 정수 형식으로 입력해 주세요.", code = "INVALID_ORDER_QUANTITY")
-        val accepted = buyOrders.accept(accountId, ownerId, request.symbol, limitPrice, quantity)
+        val accepted = buyOrders.accept(accountId, ownerId, request.symbol, limitPrice, quantity, receivedAt)
         val order = accepted.order
         val terms = order.terms
         val orderId = checkNotNull(order.id)
@@ -46,7 +47,7 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
                 availableCash = accepted.availableCash.toString(),
                 status = order.status,
                 timeInForce = order.timeInForce,
-                acceptedAt = checkNotNull(order.acceptedAt)
+                acceptedAt = order.acceptedAt
             ))
     }
 }
