@@ -16,9 +16,9 @@ class BuyOrderService(
 ) {
     @Transactional
     fun accept(accountId: Long, ownerId: Long, symbol: String, limitPrice: String, quantity: String): AcceptedBuyOrder {
-        val terms = BuyOrderTerms.validate(symbol, limitPrice, quantity)
-        val account = accounts.findByIdAndOwnerIdForUpdate(accountId, ownerId)
+        val terms = BuyOrderTerms(symbol, limitPrice.toBigIntegerOrNull(), quantity.toBigIntegerOrNull())
         val requiredCash = terms.requiredCash
+        val account = accounts.findByIdAndOwnerIdForUpdate(accountId, ownerId)
         account.reserveCashForBuyOrder(requiredCash)
 
         val savedOrder = orders.save(BuyOrder(
