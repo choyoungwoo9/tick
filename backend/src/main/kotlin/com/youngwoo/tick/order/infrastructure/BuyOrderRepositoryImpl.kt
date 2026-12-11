@@ -5,9 +5,12 @@ import com.youngwoo.tick.order.domain.BuyOrderRepository
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
 
-interface BuyOrderJpaRepository : JpaRepository<BuyOrderEntity, Long>
+interface BuyOrderJpaRepository : JpaRepository<BuyOrderJpaEntity, Long>
 
 @Repository
 class BuyOrderRepositoryImpl(private val orders: BuyOrderJpaRepository) : BuyOrderRepository {
-    override fun save(order: BuyOrder): BuyOrder = orders.save(BuyOrderEntity.from(order)).domain()
+    override fun save(order: BuyOrder): BuyOrder {
+        val savedOrder = orders.save(BuyOrderJpaEntity.from(order))
+        return order.withAssignedId(checkNotNull(savedOrder.id))
+    }
 }

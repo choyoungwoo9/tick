@@ -61,7 +61,7 @@
 ### 현재 코드에서 확인한 점
 
 - 계좌 서비스의 입출금은 트랜잭션 안에서 소유자의 계좌를 조회하고 도메인 객체의 잔고를 변경한 뒤 저장한다. 현재 조회에는 계좌 행을 선점하는 잠금이 없다. 출금 가능 여부는 계좌 도메인의 보유 잔고로 판단한다. [계좌 서비스](../../../backend/src/main/kotlin/com/youngwoo/tick/account/application/AccountService.kt) · [계좌 리포지토리](../../../backend/src/main/kotlin/com/youngwoo/tick/account/infrastructure/repository/jpa/AccountJpaRepository.kt) · [계좌 도메인](../../../backend/src/main/kotlin/com/youngwoo/tick/account/domain/model/Account.kt)
-- 계좌 잔고는 MySQL에 `LONGTEXT`로 저장되고, 도메인에서는 `BigInteger`로 계산한다. 설계를 정할 때 기존 금액 범위를 고려한다. [스키마](../../../backend/src/main/resources/schema.sql) · [계좌 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/account/infrastructure/entity/AccountEntity.kt)
+- 계좌 잔고는 MySQL에 `LONGTEXT`로 저장되고, 도메인에서는 `BigInteger`로 계산한다. 설계를 정할 때 기존 금액 범위를 고려한다. [스키마](../../../backend/src/main/resources/schema.sql) · [계좌 JPA 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/account/infrastructure/entity/AccountJpaEntity.kt)
 
 ### 같은 계좌에 동시 주문을 처리하는 방식
 
@@ -140,7 +140,9 @@ A가 먼저 잠금을 얻어 7만 원 예약을 커밋하면 B는 그 뒤에 가
 
 검토에서 `validate`가 검증과 객체 생성을 함께 한다는 점을 짚었다. 서비스에서 가격·수량 문자열을 숫자로 변환하고, `BuyOrderTerms` 생성자가 종목·가격·수량·호가 단위를 검증해 예상 수수료와 예약 필요액을 계산하도록 바꿨다. 생성이 끝난 주문 조건은 검증과 계산을 통과한 값이다.
 
-백엔드와 테스트 소스 컴파일을 확인했다. 실제 MySQL에서 SQL과 거래 결과를 확인하는 실행은 사용자와 시점을 맞춘다.
+도메인 설계 원칙을 적용해 `BuyOrder`는 주문 번호로 추적하는 도메인 엔티티로 두고, `BuyOrderTerms`는 종목 코드·지정가·수량으로 비교하는 불변 밸류로 표현했다. `BuyOrder.accept`가 접수 상태·유효기간과 주문별 예약액을 정한다. 계좌는 주문 가능 금액을 확인하고 계좌의 예약 현금을 갱신한다. 서비스는 계좌 잠금 조회부터 주문과 계좌의 저장까지 한 트랜잭션에서 조율한다. 저장 매핑은 `JpaEntity` 접미사로 구분한다. [도메인 설계 원칙](../../../AGENTS.md#도메인-설계-원칙) · [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt)
+
+1단계 최초 구현에서는 백엔드와 테스트 소스 컴파일을 확인했다. 2026-12-11 도메인 설계 원칙 적용 후에는 백엔드 `compileKotlin`을 확인했다. 실제 MySQL에서 SQL과 거래 결과를 확인하는 실행은 사용자와 시점을 맞춘다.
 
 ## 5. 마감과 회고
 

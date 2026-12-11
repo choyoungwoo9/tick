@@ -1,8 +1,6 @@
 package com.youngwoo.tick.order.infrastructure
 
 import com.youngwoo.tick.order.domain.BuyOrder
-import com.youngwoo.tick.order.domain.OrderStatus
-import com.youngwoo.tick.order.domain.TimeInForce
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
@@ -13,7 +11,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "orders")
-class BuyOrderEntity(
+class BuyOrderJpaEntity(
     @field:Column(name = "account_id", nullable = false)
     var accountId: Long,
     @field:Column(nullable = false, length = 6)
@@ -37,25 +35,12 @@ class BuyOrderEntity(
     @field:GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
 
-    fun domain() = BuyOrder(
-        id = id,
-        accountId = accountId,
-        symbol = symbol,
-        limitPrice = limitPrice.toBigInteger(),
-        quantity = quantity.toBigInteger(),
-        estimatedFee = estimatedFee.toBigInteger(),
-        reservedCash = reservedCash.toBigInteger(),
-        status = OrderStatus.valueOf(status),
-        timeInForce = TimeInForce.valueOf(timeInForce),
-        acceptedAt = acceptedAt
-    )
-
     companion object {
-        fun from(order: BuyOrder) = BuyOrderEntity(
+        fun from(order: BuyOrder) = BuyOrderJpaEntity(
             accountId = order.accountId,
-            symbol = order.symbol,
-            limitPrice = order.limitPrice.toString(),
-            quantity = order.quantity.toString(),
+            symbol = order.terms.symbol,
+            limitPrice = order.terms.limitPrice.toString(),
+            quantity = order.terms.quantity.toString(),
             estimatedFee = order.estimatedFee.toString(),
             reservedCash = order.reservedCash.toString(),
             status = order.status.name,

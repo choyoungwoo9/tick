@@ -18,7 +18,7 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "accounts")
-open class AccountEntity(
+open class AccountJpaEntity(
     @field:Column(name = "owner_id", nullable = false)
     open var ownerId: Long,
     @field:Column(name = "name", nullable = false, length = 24)
@@ -40,10 +40,10 @@ open class AccountEntity(
 
     @field:OneToMany(mappedBy = "account", cascade = [CascadeType.ALL])
     @field:OrderBy("id ASC")
-    open var transactions: MutableList<AccountTransactionEntity> = mutableListOf()
+    open var transactions: MutableList<AccountTransactionJpaEntity> = mutableListOf()
 
     fun addTransaction(transaction: AccountTransaction) {
-        transactions.add(AccountTransactionEntity.from(transaction, this))
+        transactions.add(AccountTransactionJpaEntity.from(transaction, this))
     }
 
     fun domain(): Account {
@@ -83,7 +83,7 @@ open class AccountEntity(
     )
 
     companion object {
-        fun from(account: Account): AccountEntity = AccountEntity(
+        fun from(account: Account): AccountJpaEntity = AccountJpaEntity(
             ownerId = account.ownerId,
             name = account.name,
             accountNumber = account.accountNumber,

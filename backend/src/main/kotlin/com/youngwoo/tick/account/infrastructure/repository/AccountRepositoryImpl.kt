@@ -4,7 +4,7 @@ import com.youngwoo.tick.TickException
 import com.youngwoo.tick.account.domain.model.Account
 import com.youngwoo.tick.account.domain.model.AccountSummary
 import com.youngwoo.tick.account.domain.repository.AccountRepository
-import com.youngwoo.tick.account.infrastructure.entity.AccountEntity
+import com.youngwoo.tick.account.infrastructure.entity.AccountJpaEntity
 import com.youngwoo.tick.account.infrastructure.repository.jpa.AccountJpaRepository
 import org.springframework.stereotype.Repository
 
@@ -19,7 +19,7 @@ class AccountRepositoryImpl(
     }
 
     override fun findAllByOwnerId(ownerId: Long): List<AccountSummary> =
-        accountJpaRepository.findAllByOwnerIdOrderByIdAsc(ownerId).map(AccountEntity::summary)
+        accountJpaRepository.findAllByOwnerIdOrderByIdAsc(ownerId).map(AccountJpaEntity::summary)
 
     override fun findByIdAndOwnerIdForUpdate(id: Long, ownerId: Long): Account =
         accountJpaRepository.findForUpdateByIdAndOwnerId(id, ownerId)?.domain()
@@ -27,7 +27,7 @@ class AccountRepositoryImpl(
 
     override fun save(account: Account): Account {
         val accountEntity = if (account.id == 0L) {
-            AccountEntity.from(account).also { entity ->
+            AccountJpaEntity.from(account).also { entity ->
                 account.transactions.forEach(entity::addTransaction)
             }
         } else {

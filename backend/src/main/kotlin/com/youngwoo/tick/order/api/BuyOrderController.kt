@@ -27,14 +27,15 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
     ): ResponseEntity<BuyOrderResponse> {
         val accepted = buyOrders.accept(accountId, ownerId, request.symbol, request.limitPrice, request.quantity)
         val order = accepted.order
+        val terms = order.terms
         val orderId = checkNotNull(order.id)
         return ResponseEntity.created(URI.create("/accounts/$accountId/orders/$orderId"))
             .body(BuyOrderResponse(
                 orderId = orderId.toString(),
-                symbol = order.symbol,
-                limitPrice = order.limitPrice.toString(),
-                quantity = order.quantity.toString(),
-                orderAmount = order.orderAmount.toString(),
+                symbol = terms.symbol,
+                limitPrice = terms.limitPrice.toString(),
+                quantity = terms.quantity.toString(),
+                orderAmount = terms.orderAmount.toString(),
                 estimatedFee = order.estimatedFee.toString(),
                 reservedCash = order.reservedCash.toString(),
                 availableCash = accepted.availableCash.toString(),
