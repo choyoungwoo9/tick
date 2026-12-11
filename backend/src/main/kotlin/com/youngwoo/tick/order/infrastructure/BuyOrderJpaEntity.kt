@@ -1,6 +1,9 @@
 package com.youngwoo.tick.order.infrastructure
 
 import com.youngwoo.tick.order.domain.BuyOrder
+import com.youngwoo.tick.order.domain.BuyOrderDetails
+import com.youngwoo.tick.order.domain.OrderStatus
+import com.youngwoo.tick.order.domain.TimeInForce
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.GeneratedValue
@@ -34,6 +37,18 @@ class BuyOrderJpaEntity(
     @field:Id
     @field:GeneratedValue(strategy = GenerationType.IDENTITY)
     var id: Long? = null
+
+    fun details(): BuyOrderDetails = BuyOrderDetails(
+        id = checkNotNull(id),
+        symbol = symbol,
+        limitPrice = limitPrice.toBigInteger(),
+        quantity = quantity.toBigInteger(),
+        estimatedFee = estimatedFee.toBigInteger(),
+        reservedCash = reservedCash.toBigInteger(),
+        status = OrderStatus.valueOf(status),
+        timeInForce = TimeInForce.valueOf(timeInForce),
+        acceptedAt = acceptedAt
+    )
 
     companion object {
         fun from(order: BuyOrder) = BuyOrderJpaEntity(

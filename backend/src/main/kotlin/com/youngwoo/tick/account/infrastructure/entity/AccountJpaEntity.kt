@@ -79,7 +79,8 @@ open class AccountJpaEntity(
         name = name,
         accountNumber = accountNumber,
         balance = balance.toBigInteger(),
-        openedAt = openedAt
+        openedAt = openedAt,
+        reservedCash = reservedCash.toBigInteger()
     )
 
     companion object {

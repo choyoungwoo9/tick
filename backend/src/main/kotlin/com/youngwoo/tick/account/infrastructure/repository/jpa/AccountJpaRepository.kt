@@ -13,5 +13,7 @@ interface AccountJpaRepository : JpaRepository<AccountJpaEntity, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findForUpdateByIdAndOwnerId(id: Long, ownerId: Long): AccountJpaEntity?
 
+    fun existsByIdAndOwnerId(id: Long, ownerId: Long): Boolean
+
     fun findAllByOwnerIdOrderByIdAsc(ownerId: Long): List<AccountJpaEntity>
 }

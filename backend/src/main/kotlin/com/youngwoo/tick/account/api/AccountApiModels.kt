@@ -20,6 +20,8 @@ data class AccountResponse(
     val name: String,
     val number: String,
     val balance: String,
+    val reservedCash: String,
+    val availableCash: String,
     val openedAt: LocalDateTime
 ) {
     companion object {
@@ -28,6 +30,8 @@ data class AccountResponse(
             name = account.name,
             number = account.accountNumber,
             balance = account.balance.toString(),
+            reservedCash = account.reservedCash.toString(),
+            availableCash = account.availableCash.toString(),
             openedAt = account.openedAt
         )
 
@@ -36,6 +40,8 @@ data class AccountResponse(
             name = account.name,
             number = account.accountNumber,
             balance = account.balance.toString(),
+            reservedCash = account.reservedCash.toString(),
+            availableCash = account.availableCash.toString(),
             openedAt = account.openedAt
         )
     }

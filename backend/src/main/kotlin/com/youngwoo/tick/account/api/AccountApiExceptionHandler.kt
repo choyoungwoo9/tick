@@ -16,7 +16,7 @@ class AccountApiExceptionHandler {
     @ExceptionHandler(TickException::class)
     fun handleTickException(exception: TickException): ResponseEntity<ApiErrorResponse> {
         val status = when (exception.code) {
-            "ACCOUNT_NOT_FOUND" -> HttpStatus.NOT_FOUND
+            "ACCOUNT_NOT_FOUND", "ORDER_NOT_FOUND" -> HttpStatus.NOT_FOUND
             else -> HttpStatus.BAD_REQUEST
         }
 

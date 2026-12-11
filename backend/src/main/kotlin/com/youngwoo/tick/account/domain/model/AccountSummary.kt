@@ -9,5 +9,9 @@ data class AccountSummary(
     val name: String,
     val accountNumber: String,
     val balance: BigInteger,
-    val openedAt: LocalDateTime
-)
+    val openedAt: LocalDateTime,
+    val reservedCash: BigInteger = BigInteger.ZERO
+) {
+    val availableCash: BigInteger
+        get() = balance - reservedCash
+}

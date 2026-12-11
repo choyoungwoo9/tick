@@ -25,6 +25,9 @@ class AccountRepositoryImpl(
         accountJpaRepository.findForUpdateByIdAndOwnerId(id, ownerId)?.domain()
             ?: throw TickException("계좌를 찾을 수 없습니다.", code = "ACCOUNT_NOT_FOUND")
 
+    override fun existsByIdAndOwnerId(id: Long, ownerId: Long): Boolean =
+        accountJpaRepository.existsByIdAndOwnerId(id, ownerId)
+
     override fun save(account: Account): Account {
         val accountEntity = if (account.id == 0L) {
             AccountJpaEntity.from(account).also { entity ->
