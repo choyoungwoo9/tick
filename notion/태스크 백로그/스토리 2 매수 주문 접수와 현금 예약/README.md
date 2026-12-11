@@ -142,6 +142,8 @@ A가 먼저 잠금을 얻어 7만 원 예약을 커밋하면 B는 그 뒤에 가
 
 도메인 설계 원칙을 적용해 `BuyOrder`는 주문 번호로 추적하는 도메인 엔티티로 두고, `BuyOrderTerms`는 종목 코드·지정가·수량으로 비교하는 불변 밸류로 표현했다. `BuyOrder.accept`가 접수 상태·유효기간과 주문별 예약액을 정한다. 계좌는 주문 가능 금액을 확인하고 계좌의 예약 현금을 갱신한다. 서비스는 계좌 잠금 조회부터 주문과 계좌의 저장까지 한 트랜잭션에서 조율한다. 저장 매핑은 `JpaEntity` 접미사로 구분한다. [도메인 설계 원칙](../../../AGENTS.md#도메인-설계-원칙) · [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt)
 
+`BuyOrderTerms`를 `data class`로 바꿔 주 생성자의 종목 코드·지정가·수량으로 동등성을 표현했다. 숫자로 변환할 수 없는 가격·수량은 서비스에서 거절한다. 생성자와 `copy()`는 같은 도메인 검증과 수수료·예약 필요액 계산을 거친다. [매수 주문 조건](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrderTerms.kt)
+
 1단계 최초 구현에서는 백엔드와 테스트 소스 컴파일을 확인했다. 2026-12-11 도메인 설계 원칙 적용 후에는 백엔드 `compileKotlin`을 확인했다. 실제 MySQL에서 SQL과 거래 결과를 확인하는 실행은 사용자와 시점을 맞춘다.
 
 ## 5. 마감과 회고
