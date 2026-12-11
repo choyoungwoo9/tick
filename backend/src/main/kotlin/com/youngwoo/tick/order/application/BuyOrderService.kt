@@ -10,8 +10,8 @@ import java.time.LocalDateTime
 
 @Service
 class BuyOrderService(
-    private val accounts: AccountRepository,
-    private val orders: BuyOrderRepository
+    private val accountRepository: AccountRepository,
+    private val buyOrderRepository: BuyOrderRepository
 ) {
     @Transactional
     fun accept(
@@ -22,12 +22,12 @@ class BuyOrderService(
         quantity: BigInteger
     ): AcceptedBuyOrder {
         val order = BuyOrder.submit(accountId, symbol, limitPrice, quantity)
-        val account = accounts.findByIdAndOwnerIdForUpdate(accountId, ownerId)
+        val account = accountRepository.findByIdAndOwnerIdForUpdate(accountId, ownerId)
         account.reserveCashForBuyOrder(order.requiredCash)
 
         order.accept(LocalDateTime.now())
-        val savedOrder = orders.save(order)
-        accounts.save(account)
+        val savedOrder = buyOrderRepository.save(order)
+        accountRepository.save(account)
         return AcceptedBuyOrder(savedOrder, account.availableCash)
     }
 }
