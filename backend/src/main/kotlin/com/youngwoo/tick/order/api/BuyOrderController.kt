@@ -27,9 +27,9 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
         @RequestBody request: BuyOrderRequest
     ): ResponseEntity<BuyOrderResponse> {
         val limitPrice = request.limitPrice.toBigIntegerOrNull()
-            ?: throw TickException("주문 가격은 1원 이상의 정수여야 합니다.", code = "INVALID_ORDER_PRICE")
+            ?: throw TickException("주문 가격을 정수 형식으로 입력해 주세요.", code = "INVALID_ORDER_PRICE")
         val quantity = request.quantity.toBigIntegerOrNull()
-            ?: throw TickException("주문 수량은 1주 이상의 정수여야 합니다.", code = "INVALID_ORDER_QUANTITY")
+            ?: throw TickException("주문 수량을 정수 형식으로 입력해 주세요.", code = "INVALID_ORDER_QUANTITY")
         val accepted = buyOrders.accept(accountId, ownerId, request.symbol, limitPrice, quantity)
         val order = accepted.order
         val terms = order.terms
