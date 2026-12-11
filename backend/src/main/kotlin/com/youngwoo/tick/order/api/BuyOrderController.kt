@@ -1,5 +1,6 @@
 package com.youngwoo.tick.order.api
 
+import com.youngwoo.tick.TickException
 import com.youngwoo.tick.order.application.BuyOrderService
 import com.youngwoo.tick.order.domain.OrderStatus
 import com.youngwoo.tick.order.domain.TimeInForce
@@ -25,7 +26,11 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
         @RequestHeader("X-Owner-Id") @Positive ownerId: Long,
         @RequestBody request: BuyOrderRequest
     ): ResponseEntity<BuyOrderResponse> {
-        val accepted = buyOrders.accept(accountId, ownerId, request.symbol, request.limitPrice, request.quantity)
+        val limitPrice = request.limitPrice.toBigIntegerOrNull()
+            ?: throw TickException("주문 가격은 1원 이상의 정수여야 합니다.", code = "INVALID_ORDER_PRICE")
+        val quantity = request.quantity.toBigIntegerOrNull()
+            ?: throw TickException("주문 수량은 1주 이상의 정수여야 합니다.", code = "INVALID_ORDER_QUANTITY")
+        val accepted = buyOrders.accept(accountId, ownerId, request.symbol, limitPrice, quantity)
         val order = accepted.order
         val terms = order.terms
         val orderId = checkNotNull(order.id)

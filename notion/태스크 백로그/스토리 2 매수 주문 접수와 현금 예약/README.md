@@ -138,11 +138,13 @@ A가 먼저 잠금을 얻어 7만 원 예약을 커밋하면 B는 그 뒤에 가
 
 `POST /accounts/{accountId}/orders`로 지정가 매수 주문을 받는다. 서버는 주문 조건과 필요 예약액을 계산한 뒤 계좌 행을 잠그고 최신 주문 가능 금액을 확인한다. 주문과 계좌의 예약 현금은 같은 트랜잭션에서 저장한다. 기존 입금과 출금도 같은 계좌 행을 잠그며, 출금은 가용 현금까지 허용한다. [매수 주문 접수 서비스](../../../backend/src/main/kotlin/com/youngwoo/tick/order/application/BuyOrderService.kt)
 
-검토에서 `validate`가 검증과 객체 생성을 함께 한다는 점을 짚었다. 서비스에서 가격·수량 문자열을 숫자로 변환하고, `BuyOrderTerms` 생성자가 종목·가격·수량·호가 단위를 검증해 예상 수수료와 예약 필요액을 계산하도록 바꿨다. 생성이 끝난 주문 조건은 검증과 계산을 통과한 값이다.
+검토에서 `validate`가 검증과 객체 생성을 함께 한다는 점을 짚었다. `BuyOrderTerms` 생성자가 종목·가격·수량·호가 단위를 검증하고, 예상 수수료와 예약 필요액을 계산하도록 바꿨다.
 
-도메인 설계 원칙을 적용해 `BuyOrder`는 주문 번호로 추적하는 도메인 엔티티로 두고, `BuyOrderTerms`는 종목 코드·지정가·수량으로 비교하는 불변 밸류로 표현했다. `BuyOrder.accept`가 접수 상태·유효기간과 주문별 예약액을 정한다. 계좌는 주문 가능 금액을 확인하고 계좌의 예약 현금을 갱신한다. 서비스는 계좌 잠금 조회부터 주문과 계좌의 저장까지 한 트랜잭션에서 조율한다. 저장 매핑은 `JpaEntity` 접미사로 구분한다. [도메인 설계 원칙](../../../AGENTS.md#도메인-설계-원칙) · [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt)
+도메인 설계 원칙을 적용해 `BuyOrder`는 주문 번호로 추적하는 도메인 엔티티로 두고, `BuyOrderTerms`는 종목 코드·지정가·수량으로 비교하는 불변 밸류로 표현했다. 계좌는 주문 가능 금액을 확인하고 계좌의 예약 현금을 갱신한다. 서비스는 계좌 잠금 조회부터 주문과 계좌의 저장까지 한 트랜잭션에서 조율한다. 저장 매핑은 `JpaEntity` 접미사로 구분한다. [도메인 설계 원칙](../../../AGENTS.md#도메인-설계-원칙) · [매수 주문 도메인 엔티티](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrder.kt)
 
-`BuyOrderTerms`를 `data class`로 바꿔 주 생성자의 종목 코드·지정가·수량으로 동등성을 표현했다. 숫자로 변환할 수 없는 가격·수량은 서비스에서 거절한다. 생성자와 `copy()`는 같은 도메인 검증과 수수료·예약 필요액 계산을 거친다. [매수 주문 조건](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrderTerms.kt)
+`BuyOrderTerms`를 `data class`로 바꿔 주 생성자의 종목 코드·지정가·수량으로 동등성을 표현했다. 생성자와 `copy()`는 같은 도메인 검증과 수수료·예약 필요액 계산을 거친다. [매수 주문 조건](../../../backend/src/main/kotlin/com/youngwoo/tick/order/domain/BuyOrderTerms.kt)
+
+컨트롤러에서 요청의 가격·수량을 숫자로 변환한다. 서비스는 계좌를 잠그기 전에 `BuyOrder.Submission`을 만들어 검증과 예약 필요액 계산을 끝낸다. 계좌의 현금 예약에 성공하면 `Submission.accept()`가 접수 상태·시각·유효기간과 주문별 예약액을 가진 `BuyOrder`를 만든다. 주문 조건 객체는 주문 모델이 생성하고 소유한다. [매수 주문 접수 컨트롤러](../../../backend/src/main/kotlin/com/youngwoo/tick/order/api/BuyOrderController.kt)
 
 1단계 최초 구현에서는 백엔드와 테스트 소스 컴파일을 확인했다. 2026-12-11 도메인 설계 원칙 적용 후에는 백엔드 `compileKotlin`을 확인했다. 실제 MySQL에서 SQL과 거래 결과를 확인하는 실행은 사용자와 시점을 맞춘다.
 

@@ -18,13 +18,23 @@ class BuyOrder private constructor(
         return BuyOrder(id, accountId, terms, estimatedFee, reservedCash, status, timeInForce, acceptedAt)
     }
 
-    companion object {
-        fun accept(accountId: Long, terms: BuyOrderTerms, acceptedAt: LocalDateTime): BuyOrder = BuyOrder(
+    class Submission(
+        private val accountId: Long,
+        symbol: String,
+        limitPrice: BigInteger,
+        quantity: BigInteger
+    ) {
+        private val terms = BuyOrderTerms(symbol, limitPrice, quantity)
+
+        val requiredCash: BigInteger
+            get() = terms.requiredCash
+
+        fun accept(acceptedAt: LocalDateTime): BuyOrder = BuyOrder(
             id = null,
             accountId = accountId,
             terms = terms,
             estimatedFee = terms.estimatedFee,
-            reservedCash = terms.requiredCash,
+            reservedCash = requiredCash,
             status = OrderStatus.ACCEPTED,
             timeInForce = TimeInForce.DAY,
             acceptedAt = acceptedAt
