@@ -1,15 +1,65 @@
 import { CheckCircle2, Clock3, FileCheck2 } from 'lucide-react';
 import { useMock } from '../context';
-import { canCancel, money, remaining, sampleTime, stockByCode, type Order } from '../mocks/data';
-import { Badge, Button, EmptyState, Modal, Notice, StatusBadge, StockIdentity, TableWrap } from './ui';
+import { useBanking } from '../banking-context';
+import { useOrders } from '../order-context';
+import type { BuyOrderDetails } from '../api/account-api';
+import { canCancel, money, remaining, sampleTime, stockByCode } from '../mocks/data';
+import { Badge, Button, EmptyState, Modal, Notice, StatusBadge, StockIdentity, TableWrap, ViewStateContent } from './ui';
 
-export function OrdersTable({orders,compact=false}:{orders:Order[];compact?:boolean}) {
-  const {setDetailId,setCancelId}=useMock();
-  if(!orders.length)return <EmptyState title="조건에 맞는 주문이 없어요" description="다른 상태를 선택하거나 새로운 주문을 확인해 주세요."/>;
-  return <TableWrap><table className="data-table"><thead><tr><th>종목 / 주문 시각</th><th>구분</th><th className="number">주문 가격</th><th className="number">주문 / 체결</th><th>상태</th>{!compact&&<th className="number">미체결</th>}<th><span className="sr-only">주문 작업</span></th></tr></thead><tbody>{orders.map(order=><tr key={order.id}><td><button className="stock-button" onClick={()=>setDetailId(order.id)}><StockIdentity stock={stockByCode(order.code)} compact/><small>{order.time}</small></button></td><td><span className={`side-text ${order.side}`}>{order.side==='buy'?'매수':'매도'}</span></td><td className="number">{money(order.price)}<span className="unit">원</span></td><td className="number">{order.quantity}<span className="dim"> / {order.filled}주</span></td><td><StatusBadge status={order.status}/></td>{!compact&&<td className="number">{['rejected','checking'].includes(order.status)?'—':`${remaining(order)}주`}</td>}<td className="row-actions"><Button size="sm" variant="ghost" onClick={()=>setDetailId(order.id)}>상세</Button>{!compact&&canCancel(order)&&<Button size="sm" onClick={()=>setCancelId(order.id)}>취소</Button>}</td></tr>)}</tbody></table></TableWrap>;
+const orderTime = (value: string) => value.replace('T', ' ').slice(0, 19);
+
+export function OrdersTable({ orders, compact = false }: { orders: BuyOrderDetails[]; compact?: boolean }) {
+  const { state, loading: accountsLoading, error: accountError, reload: reloadAccounts } = useBanking();
+  const { openDetail, loading, error, reload } = useOrders();
+  const { navigate } = useMock();
+  if (accountsLoading || loading) return <ViewStateContent state="loading" onRetry={reload}>{null}</ViewStateContent>;
+  if (accountError && !state.selectedId) return <EmptyState title="계좌를 불러오지 못했어요" description={accountError} action={<Button onClick={reloadAccounts}>다시 불러오기</Button>} />;
+  if (!state.selectedId) return <EmptyState title="모의 계좌를 먼저 개설해 주세요" description="선택한 계좌의 매수 주문을 이곳에서 확인할 수 있어요." action={<Button onClick={() => navigate('accounts')}>계좌 관리</Button>} />;
+  if (error) return <EmptyState title="주문 내역을 불러오지 못했어요" description={error} action={<Button onClick={reload}>다시 불러오기</Button>} />;
+  if (!orders.length) return <EmptyState title="조건에 맞는 주문이 없어요" description="선택한 계좌의 접수된 매수 주문을 이곳에서 볼 수 있어요." />;
+
+  return <TableWrap><table className="data-table">
+    <thead><tr><th>종목 / 접수 시각</th><th>구분</th><th className="number">주문 가격</th><th className="number">주문 수량</th><th>상태</th>{!compact && <th className="number">예약액</th>}<th><span className="sr-only">주문 작업</span></th></tr></thead>
+    <tbody>{orders.map(order => <tr key={order.orderId}>
+      <td><button className="stock-button" onClick={() => openDetail(order.orderId)}><StockIdentity stock={stockByCode(order.symbol)} compact /><small>{orderTime(order.acceptedAt)}</small></button></td>
+      <td><span className="side-text buy">매수</span></td>
+      <td className="number">{money(BigInt(order.limitPrice))}<span className="unit">원</span></td>
+      <td className="number">{money(BigInt(order.quantity))}주</td>
+      <td><StatusBadge status="accepted" /></td>
+      {!compact && <td className="number">{money(BigInt(order.reservedCash))}원</td>}
+      <td className="row-actions"><Button size="sm" variant="ghost" onClick={() => openDetail(order.orderId)}>상세</Button>{!compact && <Button size="sm" disabled title="취소 기능은 준비 중이에요.">취소</Button>}</td>
+    </tr>)}</tbody>
+  </table></TableWrap>;
 }
 
 export function OrderOverlays(){
+  const { detail, detailOrder: order, detailError, closeDetail, retryDetail } = useOrders();
+  const { state } = useBanking();
+  if (!detail) return null;
+  const account = state.accounts.find(item => item.id === detail.accountId);
+  return <Modal drawer title="주문 상세" description={`주문번호 ${detail.orderId}`} onClose={closeDetail}>
+    <div className="drawer-body">
+      {detailError ? <EmptyState title="주문 상세를 불러오지 못했어요" description={detailError} action={<Button onClick={retryDetail}>다시 불러오기</Button>} /> : order ? <>
+        <div className="detail-stock"><StockIdentity stock={stockByCode(order.symbol)} /><StatusBadge status="accepted" /></div>
+        <dl className="detail-list">
+          <div><dt>계좌</dt><dd>{account?.number}</dd></div>
+          <div><dt>주문 구분</dt><dd className="side-text buy">지정가 매수</dd></div>
+          <div><dt>지정가</dt><dd>{money(BigInt(order.limitPrice))}원</dd></div>
+          <div><dt>주문 수량</dt><dd>{money(BigInt(order.quantity))}주</dd></div>
+          <div><dt>주문 금액</dt><dd>{money(BigInt(order.orderAmount))}원</dd></div>
+          <div><dt>예상 수수료</dt><dd>{money(BigInt(order.estimatedFee))}원</dd></div>
+          <div><dt>예약액</dt><dd>{money(BigInt(order.reservedCash))}원</dd></div>
+          <div><dt>접수 시각</dt><dd>{orderTime(order.acceptedAt)}</dd></div>
+          <div><dt>유효기간</dt><dd>당일 유효</dd></div>
+        </dl>
+        <Notice>주문이 접수됐어요. 체결 기능은 준비 중이에요.</Notice>
+      </> : <ViewStateContent state="loading" onRetry={retryDetail}>{null}</ViewStateContent>}
+    </div>
+    <div className="modal-footer"><Button onClick={closeDetail}>닫기</Button></div>
+  </Modal>;
+}
+
+export function MockOrderOverlays(){
   const {orders,detailId,setDetailId,cancelId,setCancelId,cancel,resolve}=useMock();
   const selected=orders.find(o=>o.id===detailId);const target=orders.find(o=>o.id===cancelId);
   return <>{selected&&!target&&<Modal drawer title="주문 상세" description={selected.id} onClose={()=>setDetailId(null)}>

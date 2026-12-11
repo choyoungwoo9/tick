@@ -3,7 +3,29 @@ export interface AccountResponse {
   name: string;
   number: string;
   balance: string;
+  reservedCash: string;
+  availableCash: string;
   openedAt: string;
+}
+
+export interface BuyOrderRequest {
+  symbol: string;
+  limitPrice: string;
+  quantity: string;
+}
+
+export interface BuyOrderDetails extends BuyOrderRequest {
+  orderId: string;
+  orderAmount: string;
+  estimatedFee: string;
+  reservedCash: string;
+  status: 'ACCEPTED';
+  timeInForce: 'DAY';
+  acceptedAt: string;
+}
+
+export interface AcceptedBuyOrder extends BuyOrderDetails {
+  availableCash: string;
 }
 
 export interface TransactionResponse {
@@ -74,3 +96,13 @@ export const createTransaction = (
   method: 'POST',
   body: JSON.stringify({ type, amount: String(amount) }),
 });
+
+const accountOrdersPath = (accountId: string) => `/accounts/${encodeURIComponent(accountId)}/orders`;
+
+export const listOrders = (accountId: string): Promise<BuyOrderDetails[]> => request(accountOrdersPath(accountId));
+
+export const getOrder = (accountId: string, orderId: string): Promise<BuyOrderDetails> =>
+  request(`${accountOrdersPath(accountId)}/${encodeURIComponent(orderId)}`);
+
+export const createBuyOrder = (accountId: string, order: BuyOrderRequest): Promise<AcceptedBuyOrder> =>
+  request(accountOrdersPath(accountId), { method: 'POST', body: JSON.stringify(order) });

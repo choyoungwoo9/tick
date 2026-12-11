@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   AccountApiError,
   createAccount as postAccount,
@@ -17,6 +17,7 @@ interface BankingContextValue {
   accountLoading: boolean;
   error: string | null;
   reload: () => Promise<void>;
+  refreshAccount: (accountId: string) => Promise<void>;
   openAccount: (name: string) => Promise<string>;
   selectAccount: (accountId: string) => void;
   transfer: (accountId: string, kind: TransferKind, amount: number, batchId?: string) => Promise<string>;
@@ -41,6 +42,8 @@ function summaryAccount(account: AccountResponse): CashAccount {
     name: account.name,
     openedAt: account.openedAt,
     balance: safeNumber(account.balance),
+    reservedCash: safeNumber(account.reservedCash),
+    availableCash: safeNumber(account.availableCash),
     transactions: [],
   };
 }
@@ -69,11 +72,20 @@ export function BankingProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef(state);
   const selectionRequest = useRef(0);
 
-  const commit = (update: (current: BankingState) => BankingState) => {
+  const commit = useCallback((update: (current: BankingState) => BankingState) => {
     const next = update(stateRef.current);
     stateRef.current = next;
     setState(next);
-  };
+  }, []);
+
+  const refreshAccount = useCallback(async (accountId: string) => {
+    const summary = summaryAccount(await getAccount(accountId));
+    commit(current => ({
+      ...current,
+      accounts: current.accounts.map(account =>
+        account.id === accountId ? { ...summary, transactions: account.transactions } : account),
+    }));
+  }, [commit]);
 
   const loadAccount = async (accountId: string): Promise<CashAccount> => {
     const [account, transactions] = await Promise.all([
@@ -131,10 +143,13 @@ export function BankingProvider({ children }: { children: ReactNode }) {
     setAccountLoading(true);
     setError(null);
     void loadAccount(accountId)
-      .then(account => commit(current => ({
-        ...current,
-        accounts: current.accounts.map(item => item.id === account.id ? account : item),
-      })))
+      .then(account => {
+        if (requestId !== selectionRequest.current) return;
+        commit(current => ({
+          ...current,
+          accounts: current.accounts.map(item => item.id === account.id ? account : item),
+        }));
+      })
       .catch(loadError => {
         if (requestId === selectionRequest.current) setError(apiMessage(loadError));
       })
@@ -197,7 +212,7 @@ export function BankingProvider({ children }: { children: ReactNode }) {
   };
 
   return <BankingContext.Provider value={{
-    state, loading, accountLoading, error, reload, openAccount, selectAccount, transfer, requestTwoWithdrawals,
+    state, loading, accountLoading, error, reload, refreshAccount, openAccount, selectAccount, transfer, requestTwoWithdrawals,
   }}>{children}</BankingContext.Provider>;
 }
 

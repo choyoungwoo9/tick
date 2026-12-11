@@ -134,12 +134,12 @@ export default function Accounts() {
             </div>
             <div className="banking-shortcuts">
               {[10_000, 100_000, 1_000_000].map(value => <button key={value} type="button" onClick={() => { setAmount(String((Number.isSafeInteger(amountValue(amount)) ? amountValue(amount) : 0) + value)); setError(''); }}>+{money(value / 10_000)}만</button>)}
-              {kind === 'withdraw' && <button type="button" onClick={() => { setAmount(String(account.balance)); setError(''); }}>전액</button>}
+              {kind === 'withdraw' && <button type="button" onClick={() => { setAmount(String(account.availableCash)); setError(''); }}>전액</button>}
             </div>
             {error && <p id="cash-amount-error" className="field-error" role="alert">{error}</p>}
-            <div className="banking-balance-line"><span>현재 잔고</span><strong>{money(account.balance)}원</strong></div>
+            <div className="banking-balance-line"><span>출금 가능 금액</span><strong>{money(account.availableCash)}원</strong></div>
             <Button type="submit" variant="primary" className="banking-submit" disabled={busy || accountLoading}>{kindLabel(kind)} 내용 확인</Button>
-            <p className="helper-text">모의 자금의 증감만 반영해요. 실제 은행으로 돈이 이동하지 않으며, 주문 자산 예약과는 연결되어 있지 않아요.</p>
+            <p className="helper-text">주문에 예약된 현금은 출금 가능 금액에서 제외돼요.</p>
           </form>
         </Panel>
         <section ref={historyRef} className="banking-history" aria-label="입출금 내역">
@@ -189,7 +189,7 @@ export default function Accounts() {
           <label className="field">계좌 이름<input aria-label="계좌 이름" value={name} maxLength={24} onChange={event => { setName(event.target.value); setNameError(''); }} placeholder="예: 나의 첫 모의계좌" aria-invalid={!!nameError} aria-describedby={nameError ? 'account-name-error' : undefined} /></label>
           {nameError && <p id="account-name-error" className="field-error" role="alert">{nameError}</p>}
           <dl className="detail-list"><div><dt>소유자</dt><dd>김틱 · 예시 사용자</dd></div><div><dt>초기 잔고</dt><dd>0원</dd></div><div><dt>계좌 용도</dt><dd>모의 자금 입출금</dd></div></dl>
-          <Notice>초기 자금은 개설 후 직접 입금할 수 있어요. 기존 주식 거래 예시 계좌에는 영향을 주지 않아요.</Notice>
+          <Notice>초기 자금은 개설 후 직접 입금할 수 있어요. 입금한 현금으로 모의 매수 주문을 제출할 수 있어요.</Notice>
         </div>
         <div className="modal-footer"><Button type="button" onClick={() => setModal(null)}>돌아가기</Button><Button type="submit" variant="primary" disabled={busy}>{busy ? '개설 중...' : '계좌 개설 확인'}</Button></div>
       </form>

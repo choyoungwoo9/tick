@@ -49,7 +49,7 @@ export const statusLabels: Record<OrderStatus,string> = {
   cancelled:'취소 확정',rejected:'접수 거절',checking:'결과 확인 중',
 };
 export const stockByCode = (code:string) => stocks.find(s=>s.code===code)!;
-export const money = (value:number) => new Intl.NumberFormat('ko-KR').format(value);
+export const money = (value:number | bigint) => new Intl.NumberFormat('ko-KR').format(value);
 export const remaining = (order:Order) => ['rejected','checking'].includes(order.status) ? 0 : order.quantity-order.filled-order.cancelled;
 export const canCancel = (order:Order) => ['accepted','pending','partial'].includes(order.status) && remaining(order)>0;
 export const reservedCash = (orders:Order[]) => orders.filter(o=>o.side==='buy').reduce((sum,o)=>sum+remaining(o)*o.price,0);
