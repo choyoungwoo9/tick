@@ -49,3 +49,25 @@ test('서버 오류 코드를 보존한다', async t => {
     return true;
   });
 });
+
+test('매수 주문 API는 계좌별 경로와 모의 사용자 헤더를 쓰고 정수 문자열을 보존한다', async t => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return new Response('{"orderId":"17"}', { status: options.method === 'POST' ? 201 : 200 });
+  };
+  const body = { symbol: '005930', limitPrice: '50000', quantity: '2' };
+
+  await api.createBuyOrder('3', body);
+  await api.listOrders('3');
+  await api.getOrder('3', '17');
+
+  assert.deepEqual(requests.map(request => request.url), [
+    '/api/accounts/3/orders', '/api/accounts/3/orders', '/api/accounts/3/orders/17',
+  ]);
+  assert.ok(requests.every(request => new Headers(request.options.headers).get('X-Owner-Id') === '1'));
+  assert.equal(requests[0].options.method, 'POST');
+  assert.deepEqual(JSON.parse(requests[0].options.body), body);
+});
