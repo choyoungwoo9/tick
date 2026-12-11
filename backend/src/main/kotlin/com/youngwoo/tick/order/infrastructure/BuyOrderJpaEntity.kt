@@ -45,7 +45,7 @@ class BuyOrderJpaEntity(
             reservedCash = order.reservedCash.toString(),
             status = order.status.name,
             timeInForce = order.timeInForce.name,
-            acceptedAt = order.acceptedAt
+            acceptedAt = checkNotNull(order.acceptedAt) { "접수된 주문만 저장할 수 있습니다." }
         ).apply { id = order.id }
     }
 }

@@ -11,6 +11,7 @@ interface BuyOrderJpaRepository : JpaRepository<BuyOrderJpaEntity, Long>
 class BuyOrderRepositoryImpl(private val orders: BuyOrderJpaRepository) : BuyOrderRepository {
     override fun save(order: BuyOrder): BuyOrder {
         val savedOrder = orders.save(BuyOrderJpaEntity.from(order))
-        return order.withAssignedId(checkNotNull(savedOrder.id))
+        order.assignId(checkNotNull(savedOrder.id))
+        return order
     }
 }

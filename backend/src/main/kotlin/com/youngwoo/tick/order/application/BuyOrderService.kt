@@ -21,11 +21,11 @@ class BuyOrderService(
         limitPrice: BigInteger,
         quantity: BigInteger
     ): AcceptedBuyOrder {
-        val submission = BuyOrder.Submission(accountId, symbol, limitPrice, quantity)
+        val order = BuyOrder.submit(accountId, symbol, limitPrice, quantity)
         val account = accounts.findByIdAndOwnerIdForUpdate(accountId, ownerId)
-        account.reserveCashForBuyOrder(submission.requiredCash)
+        account.reserveCashForBuyOrder(order.requiredCash)
 
-        val order = submission.accept(LocalDateTime.now())
+        order.accept(LocalDateTime.now())
         val savedOrder = orders.save(order)
         accounts.save(account)
         return AcceptedBuyOrder(savedOrder, account.availableCash)

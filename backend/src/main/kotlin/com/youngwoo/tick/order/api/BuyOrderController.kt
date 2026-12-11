@@ -46,7 +46,7 @@ class BuyOrderController(private val buyOrders: BuyOrderService) {
                 availableCash = accepted.availableCash.toString(),
                 status = order.status,
                 timeInForce = order.timeInForce,
-                acceptedAt = order.acceptedAt
+                acceptedAt = checkNotNull(order.acceptedAt)
             ))
     }
 }
