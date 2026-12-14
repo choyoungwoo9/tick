@@ -106,7 +106,17 @@
    - **여러 요청에 걸친 업무 흐름** — 조회와 수정 저장이 별도 HTTP 요청이면 서로 다른 DB 트랜잭션에서 처리된다. 조회 시점의 버전을 저장 요청에 함께 보내고, 저장할 때 현재 버전과 비교하는 낙관적 잠금이 이런 흐름에 적합하다. 사용자가 편집하는 동안 DB 잠금을 계속 유지할 필요가 없다.
    - **JPA가 제공하는 선택지** — JPA는 엔티티 버전을 관리하는 `@Version`과 조회·쿼리 등에서 명시적으로 잠금을 요청할 수 있는 `LockModeType`을 제공한다. 필요한 동작에 따라 버전을 검사하는 `OPTIMISTIC`이나 쓰기 잠금을 잡는 `PESSIMISTIC_WRITE` 같은 모드를 선택할 수 있다.
 
-3. [ ] **Martin Fowler.** DB 트랜잭션 하나와 사용자 편집처럼 여러 트랜잭션에 걸칠 수 있는 업무 흐름을 구분한다. [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html)
+3. [x] **Martin Fowler의 패턴 카탈로그.** DB 트랜잭션 하나와 사용자 편집처럼 여러 트랜잭션에 걸칠 수 있는 업무 흐름을 구분한다. [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html)
+
+   **A와 B가 C의 사용자 정보를 편집하는 예시**
+
+   1. A가 C의 정보를 조회해 버전 1을 받는다. A가 편집하는 사이 B도 버전 1을 조회한다.
+   2. B가 한참 뒤 먼저 수정을 저장한다. 저장이 확정되면 C의 정보는 버전 2가 된다.
+   3. A가 버전 1을 기준으로 수정을 요청한다. 저장 트랜잭션에서 현재 버전 2와 맞지 않는다는 걸 확인하고 A의 저장을 거절해 롤백한다. B가 확정한 변경은 그대로 남는다.
+
+   - **낙관적 잠금이 맞는 이유** — 화면을 연 뒤 저장하기까지 시간이 길고, 그 사이 다른 요청이 같은 데이터를 바꿀 수 있다. 저장할 때 버전을 검증하면 편집하는 동안 DB 잠금을 붙잡아 두지 않고도 갱신 유실을 막을 수 있다.
+   - **비관적 잠금에서 기다리는 작업** — MySQL InnoDB에서 A가 행 잠금을 잡고 있어도 B의 일반 `SELECT`는 스냅샷을 읽을 수 있다. B가 같은 행을 `SELECT ... FOR UPDATE`로 잠그거나 수정하려 할 때는 잠금 해제를 기다릴 수 있다. 편집에 들어가는 시점부터 다른 사용자의 작업을 제한하려면, 애플리케이션에서 편집 권한을 먼저 확보하는 비관적 오프라인 잠금을 고려할 수 있다. [MySQL 일반 조회](https://dev.mysql.com/doc/refman/8.4/en/innodb-consistent-read.html) · [비관적 오프라인 잠금](https://martinfowler.com/eaaCatalog/pessimisticOfflineLock.html)
+
 4. [ ] **당근 기술 블로그.** InnoDB가 레코드와 인덱스 범위에 잠금을 거는 조건과 데드락이 발생한 사례를 살핀다. [MySQL Gap Lock 다시보기](https://medium.com/daangn/mysql-gap-lock-%EB%8B%A4%EC%8B%9C%EB%B3%B4%EA%B8%B0-7f47ea3f68bc)
 5. [ ] **우아한형제들 기술블로그.** `GET_LOCK`의 커넥션 범위와 업무 트랜잭션의 시작·종료 시점을 비교한다. [MySQL을 이용한 분산락으로 여러 서버에 걸친 동시성 관리](https://techblog.woowahan.com/2631/)
 6. [ ] **카카오페이 기술 블로그.** 외부 API 호출을 분리한 이유와 분산 락, 멱등성 각각이 해결하는 문제를 살핀다. [주니어 서버 개발자가 유저향 서비스를 개발하며 마주쳤던 이슈와 해결 방안](https://tech.kakaopay.com/post/troubleshooting-logs-as-a-junior-developer/)
