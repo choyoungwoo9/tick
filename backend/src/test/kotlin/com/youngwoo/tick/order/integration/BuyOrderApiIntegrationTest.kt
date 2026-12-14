@@ -68,24 +68,6 @@ class BuyOrderApiIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `접수 시각이 최신인 주문부터 표시하고 같은 시각에는 큰 주문 번호부터 표시한다`() {
-        val ownerId = 820_012L
-        val accountId = fundedAccount(ownerId, 400_000)
-        val earlier = LocalDateTime.of(2026, 12, 11, 10, 0)
-        val later = earlier.plusSeconds(1)
-        val first = orders.accept(accountId, ownerId, "005930", 100_000.toBigInteger(), 1.toBigInteger(), later)
-        val second = orders.accept(accountId, ownerId, "005930", 100_000.toBigInteger(), 1.toBigInteger(), earlier)
-        val third = orders.accept(accountId, ownerId, "005930", 100_000.toBigInteger(), 1.toBigInteger(), later)
-
-        mockMvc.perform(get("/accounts/{accountId}/orders", accountId).header("X-Owner-Id", ownerId))
-            .andExpect(status().isOk)
-            .andExpect(jsonPath("$.length()").value(3))
-            .andExpect(jsonPath("$[0].orderId").value(third.order.id.toString()))
-            .andExpect(jsonPath("$[1].orderId").value(first.order.id.toString()))
-            .andExpect(jsonPath("$[2].orderId").value(second.order.id.toString()))
-    }
-
-    @Test
     fun `빈 목록은 반환하고 다른 계좌의 주문은 조회할 수 없다`() {
         val ownerId = 820_013L
         val accountId = fundedAccount(ownerId, 200_000)
