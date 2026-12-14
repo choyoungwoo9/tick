@@ -106,10 +106,11 @@
 5. [ ] **우아한형제들 기술블로그.** `GET_LOCK`의 커넥션 범위와 업무 트랜잭션의 시작·종료 시점을 비교한다. [MySQL을 이용한 분산락으로 여러 서버에 걸친 동시성 관리](https://techblog.woowahan.com/2631/)
 6. [ ] **카카오페이 기술 블로그.** 외부 API 호출을 분리한 이유와 분산 락, 멱등성 각각이 해결하는 문제를 살핀다. [주니어 서버 개발자가 유저향 서비스를 개발하며 마주쳤던 이슈와 해결 방안](https://tech.kakaopay.com/post/troubleshooting-logs-as-a-junior-developer/)
 7. [ ] **우아한형제들 기술블로그.** 서로 다른 요청이 겹치는 상황에서 락과 상태 키가 상태 전이를 어떻게 제어하는지 살핀다. [WMS 재고 이관을 위한 분산 락 사용기](https://techblog.woowahan.com/17416/)
+8. [ ] **Vlad Mihalcea.** 같은 영속성 컨텍스트에서 이미 읽은 엔티티를 다시 조회할 때 Hibernate의 1차 캐시가 어떤 값을 돌려주는지 살핀다. 이 동작이 DB 트랜잭션의 격리 수준과 어떻게 구분되는지도 확인한다. [How does Hibernate guarantee application-level repeatable reads](https://vladmihalcea.com/hibernate-application-level-repeatable-reads/)
 
 #### 완료 기준
 
-- [ ] 사용자가 일곱 편을 읽고, 이해한 점과 남은 질문을 대화에서 자기 말로 설명한다.
+- [ ] 사용자가 여덟 편을 읽고, 이해한 점과 남은 질문을 대화에서 자기 말로 설명한다.
 - [ ] TICK의 동시 매수와 주문·입출금 경합에 두 방식을 적용했을 때, 어디서 기다리거나 어떤 변경을 감지하는지 설명한다. 실제 테스트 DB의 SQL과 거래 결과에서 확인한 부분을 기록한다.
 - [ ] 사용자가 TICK에서 계좌 행 잠금을 선택한 이유, 낙관적 잠금이 더 적합할 수 있는 조건, 각 방식의 한계와 검증 결과를 담은 기술 글 한 편을 직접 작성한다.
 
