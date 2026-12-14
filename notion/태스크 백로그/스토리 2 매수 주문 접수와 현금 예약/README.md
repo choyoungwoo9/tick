@@ -100,7 +100,12 @@
    - 버전을 확인하는 방식은 조회 단계에서 행을 미리 잠그지 않아, 같은 데이터를 수정하는 충돌이 드물 때 대기를 줄일 수 있다. 읽기부터 쓰기까지 시간이 길어지는 경우에도 그 구간 내내 행을 선점할 필요가 없다. 실제 `UPDATE`를 실행할 때는 DB가 쓰기 잠금을 잡을 수 있다. [MySQL InnoDB의 SQL별 잠금](https://dev.mysql.com/doc/refman/8.4/en/innodb-locks-set.html)
    - 오프라인 낙관적 잠금도 버전 확인을 이용한다. 상세 화면을 연 요청과 저장 요청이 서로 다른 DB 트랜잭션이면, 조회 때 받은 버전을 저장 요청에 함께 보낸다. 저장 트랜잭션에서 그 버전이 그대로인지 확인하고 변경을 반영한다.
 
-2. [ ] **Vlad Mihalcea.** JPA 락 옵션이 SQL과 버전 검증에 어떻게 반영되는지 확인한다. [A beginner's guide to Java Persistence locking](https://vladmihalcea.com/a-beginners-guide-to-java-persistence-locking/)
+2. [x] **Vlad Mihalcea.** JPA 락 옵션이 SQL과 버전 검증에 어떻게 반영되는지 확인한다. [A beginner's guide to Java Persistence locking](https://vladmihalcea.com/a-beginners-guide-to-java-persistence-locking/)
+
+   - **DB의 암묵적 잠금** — 잠금 관리는 복잡하기 때문에 많은 애플리케이션은 평소 DB가 수행하는 잠금에 의존한다. MySQL InnoDB에서 데드락 감지가 켜져 있으면 DB가 데드락을 감지해 트랜잭션 하나를 롤백하고 교착을 푼다. 롤백된 작업을 재시도할지는 애플리케이션에서 판단한다. [MySQL의 데드락 처리](https://dev.mysql.com/doc/refman/8.4/en/innodb-deadlocks.html)
+   - **여러 요청에 걸친 업무 흐름** — 조회와 수정 저장이 별도 HTTP 요청이면 서로 다른 DB 트랜잭션에서 처리된다. 조회 시점의 버전을 저장 요청에 함께 보내고, 저장할 때 현재 버전과 비교하는 낙관적 잠금이 이런 흐름에 적합하다. 사용자가 편집하는 동안 DB 잠금을 계속 유지할 필요가 없다.
+   - **JPA가 제공하는 선택지** — JPA는 엔티티 버전을 관리하는 `@Version`과 조회·쿼리 등에서 명시적으로 잠금을 요청할 수 있는 `LockModeType`을 제공한다. 필요한 동작에 따라 버전을 검사하는 `OPTIMISTIC`이나 쓰기 잠금을 잡는 `PESSIMISTIC_WRITE` 같은 모드를 선택할 수 있다.
+
 3. [ ] **Martin Fowler.** DB 트랜잭션 하나와 사용자 편집처럼 여러 트랜잭션에 걸칠 수 있는 업무 흐름을 구분한다. [Optimistic Offline Lock](https://martinfowler.com/eaaCatalog/optimisticOfflineLock.html)
 4. [ ] **당근 기술 블로그.** InnoDB가 레코드와 인덱스 범위에 잠금을 거는 조건과 데드락이 발생한 사례를 살핀다. [MySQL Gap Lock 다시보기](https://medium.com/daangn/mysql-gap-lock-%EB%8B%A4%EC%8B%9C%EB%B3%B4%EA%B8%B0-7f47ea3f68bc)
 5. [ ] **우아한형제들 기술블로그.** `GET_LOCK`의 커넥션 범위와 업무 트랜잭션의 시작·종료 시점을 비교한다. [MySQL을 이용한 분산락으로 여러 서버에 걸친 동시성 관리](https://techblog.woowahan.com/2631/)
