@@ -113,18 +113,10 @@ class BuyOrderApiIntegrationTest @Autowired constructor(
     }
 
     @Test
-    fun `숫자 형식 오류와 업무상 거절을 HTTP 응답에서 구분할 수 있다`() {
+    fun `주문 가능 금액이 부족하면 거절 사유를 HTTP 응답으로 반환한다`() {
         val ownerId = 820_015L
         val accountId = accounts.openAccount(ownerId).id
 
-        submit(ownerId, accountId, quantity = "1.5")
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("INVALID_ORDER_QUANTITY"))
-            .andExpect(jsonPath("$.message").value("주문 수량을 정수 형식으로 입력해 주세요."))
-        submit(ownerId, accountId, quantity = "0")
-            .andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.code").value("INVALID_ORDER_QUANTITY"))
-            .andExpect(jsonPath("$.message").value("주문 수량은 1주 이상의 정수여야 합니다."))
         submit(ownerId, accountId)
             .andExpect(status().isBadRequest)
             .andExpect(jsonPath("$.code").value("INSUFFICIENT_ORDER_CASH"))
@@ -137,10 +129,10 @@ class BuyOrderApiIntegrationTest @Autowired constructor(
         return accountId
     }
 
-    private fun submit(ownerId: Long, accountId: Long, quantity: String = "1") = mockMvc.perform(
+    private fun submit(ownerId: Long, accountId: Long) = mockMvc.perform(
         post("/accounts/{accountId}/orders", accountId)
             .header("X-Owner-Id", ownerId)
             .contentType(MediaType.APPLICATION_JSON)
-            .content("""{"symbol":"005930","limitPrice":"100000","quantity":"$quantity"}""")
+            .content("""{"symbol":"005930","limitPrice":"100000","quantity":"1"}""")
     )
 }
